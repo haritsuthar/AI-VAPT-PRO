@@ -1,0 +1,103 @@
+D:\PROJECTS\AI-VAPT-MERGED\backend\venv\Lib\site-packages\requests\__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.1) or chardet (7.7.0)/charset_normalizer (3.5.3) doesn't match a supported version!
+  warnings.warn(
+
+==============================================================================
+[1] AUTHORIZATION ù URL-form targets
+==============================================================================
+  ALLOW http://127.0.0.1:62413/search?q=x                    Local/lab URL (loopback or private host) ù allowed for lab scanning.
+  ALLOW http://localhost:5173/                               Local/lab URL (loopback or private host) ù allowed for lab scanning.
+  DENY  https://public-target.example.com/app                Active scanning of public target 'https://public-target.example.com/ap
+  ALLOW https://app.mycorp.example.com/x                     Target present in explicit scan scope.
+
+==============================================================================
+[2] SIMPLE WEB ENGINE ù http://127.0.0.1:62413
+==============================================================================
+  target=http://127.0.0.1:62413  findings=16  summary={"Critical": 6, "High": 1, "Medium": 3, "Low": 6} status={"confirmed": 16, "suspected": 0}
+  Critical confirmed SQL Injection                      CWE-89    conf=90 cvss=None (none)
+      endpoint= param=username
+      evidence: SQL error in response
+  Medium   confirmed Open Redirect                      CWE-601   conf=82 cvss=None (none)
+      endpoint= param=redirect
+      evidence: Redirects to https://evil.example.com
+  Low      confirmed Missing Security Header            CWE-693   conf=94 cvss=None (none)
+      endpoint= param=Strict-Transport-Sec
+      evidence: HSTS missing ù susceptible to SSL-stripping
+  Low      confirmed Missing Security Header            CWE-693   conf=94 cvss=None (none)
+      endpoint= param=Content-Security-Pol
+      evidence: CSP missing ù XSS risk elevated
+  Low      confirmed Missing Security Header            CWE-693   conf=94 cvss=None (none)
+      endpoint= param=X-Frame-Options
+      evidence: Clickjacking protection missing
+  Low      confirmed Missing Security Header            CWE-693   conf=94 cvss=None (none)
+      endpoint= param=X-Content-Type-Optio
+      evidence: MIME-type sniffing not blocked
+  Low      confirmed Missing Security Header            CWE-693   conf=94 cvss=None (none)
+      endpoint= param=Referrer-Policy
+      evidence: Referrer header leakage possible
+  Low      confirmed Missing Security Header            CWE-693   conf=94 cvss=None (none)
+      endpoint= param=Permissions-Policy
+      evidence: Permissions-Policy header absent
+  Critical confirmed SQL Injection                      CWE-89    conf=90 cvss=None (none)
+      endpoint= param=password
+      evidence: SQL error in response
+  Medium   confirmed Open Redirect                      CWE-601   conf=82 cvss=None (none)
+      endpoint= param=url
+      evidence: Redirects to https://evil.example.com
+  Medium   confirmed Open Redirect                      CWE-601   conf=82 cvss=None (none)
+      endpoint= param=next
+      evidence: Redirects to https://evil.example.com
+  High     confirmed Cross-Site Scripting               CWE-79    conf=88 cvss=None (none)
+      endpoint= param=q
+      evidence: Payload reflected in response
+  Critical confirmed Path Traversal                     CWE-22    conf=92 cvss=None (none)
+      endpoint= param=path
+      evidence: Sensitive file content in response
+  Critical confirmed Path Traversal                     CWE-22    conf=92 cvss=None (none)
+      endpoint= param=path
+      evidence: Sensitive file content in response
+  Critical confirmed Path Traversal                     CWE-22    conf=92 cvss=None (none)
+      endpoint= param=path
+      evidence: Sensitive file content in response
+  Critical confirmed Path Traversal                     CWE-22    conf=92 cvss=None (none)
+      endpoint= param=path
+      evidence: Sensitive file content in response
+
+==============================================================================
+[3] XXE TESTER ù lab /xml endpoint
+==============================================================================
+  findings=1
+  High     confirmed XML External Entity (XXE)          CWE-611   conf=88 cvss=None (none)
+      endpoint=http://127.0.0.1:62413/xml param=request-body/xml
+      evidence: Entity-resolution marker 'xxeos9lrkpi' reflected in response body (strategy: undeclared-entity e
+
+==============================================================================
+[4] ORCHESTRATOR MULTI-PHASE SCAN ù http://127.0.0.1:62413
+==============================================================================
+  findings=0  high=0  status={"confirmed": 0, "suspected": 0}
+  by_type={}
+  by_owasp={}
+  fabricated-CVSS check: 0 finding(s) (must be 0)
+
+==============================================================================
+[5] END-TO-END API SCAN ù backend on :8000
+==============================================================================
+  validate -> 200: {"valid": true, "authorization": {"authorized": true, "reason": "Target present in explicit scan scope."}, "warnings": []}
+  start    -> 200: {'scan_id': '51fde260-acf6-4c6d-9beb-778e98c4f6cf'}
+  status   -> done     events=14
+  SSE events: 14 kinds={'start': 1, 'progress': 8, 'module_start': 2, 'ports': 1, 'web_vulnerabilities': 1, 'done': 1}
+  persisted project id=38ddf99dà scans=1 summary={"subdomains": 0, "ports": 0, "cves": 0, "web": 0, "web_vulns": 3, "web_confirmed": 3, "technologies": 0, "whois": "absent"}
+  stored web findings=3 confirmed=3 suspected=0
+  High     confirmed XML External Entity (XXE)          CWE-611   conf=88 cvss=7.5 (estimated-from-severity)
+      endpoint=http://127.0.0.1:62413/xml param=request-body/xml
+      evidence: Entity-resolution marker 'xxe1kidrhww' reflected in response body (strategy: undeclared-entity e
+  Medium   confirmed Missing Security Header            CWE-693   conf=91 cvss=5.5 (estimated-from-severity)
+      endpoint=http://127.0.0.1:62413 param=
+      evidence: Header 'Strict-Transport-Security' not present
+  Medium   confirmed Directory Listing Enabled          CWE-200   conf=91 cvss=5.5 (estimated-from-severity)
+      endpoint=http://127.0.0.1:62413/ param=
+      evidence: Server exposes directory contents
+  fabricated-CVSS check (stored): 0 (must be 0)
+
+==============================================================================
+PHASE 5 EVIDENCE COMPLETE
+==============================================================================

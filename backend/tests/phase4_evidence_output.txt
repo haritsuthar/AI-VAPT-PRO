@@ -1,0 +1,78 @@
+D:\PROJECTS\AI-VAPT-MERGED\backend\venv\Lib\site-packages\requests\__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.1) or chardet (7.7.0)/charset_normalizer (3.5.3) doesn't match a supported version!
+  warnings.warn(
+
+==============================================================================
+[1] AUTHORIZATION GATE VERDICTS
+==============================================================================
+  target='127.0.0.1'                  scope=None -> ALLOW | Local/lab address (loopback or private range) ù allowed for lab scanning.
+  target='192.168.1.50'               scope=None -> ALLOW | Local/lab address (loopback or private range) ù allowed for lab scanning.
+  target='203.0.113.10'               scope=None -> DENY  | Active scanning of public target '203.0.113.10' is denied by default. Authorize it by pass
+  target='example.com'                scope=None -> DENY  | Active scanning of public target 'example.com' is denied by default. Authorize it by passi
+  target='sub.example.com'            scope=['example.com'] -> ALLOW | Target present in explicit scan scope.
+  target='unrelated.org'              scope=['example.com'] -> DENY  | Target 'unrelated.org' is not in the provided scope list.
+
+==============================================================================
+[2] RECONNAISSANCE ù example.com (passive/DNS only)
+==============================================================================
+  DNS root records: A=['172.66.147.243', '104.20.23.154'] NS=['elliott.ns.cloudflare.com', 'hera.ns.cloudflare.com'] MX=['']
+  passive sources returned 6 candidate name(s)
+  resolved live subdomains (1):
+    - www.example.com              ips=['172.66.147.243', '104.20.23.154'] cdn=-
+
+==============================================================================
+[3] WHOIS / RDAP ù example.com
+==============================================================================
+  registrar : RESERVED-Internet Assigned Numbers Authority
+  registered: 1995-08-14T04:00:00Z
+  expires   : 2027-08-13T04:00:00Z
+  status    : ['client delete prohibited', 'client transfer prohibited', 'client update prohibited']
+  nameservers: elliott.ns.cloudflare.com, hera.ns.cloudflare.com
+
+==============================================================================
+[4] TECHNOLOGY FINGERPRINT ù http://127.0.0.1:8000
+==============================================================================
+  HTTP status: 200
+  - Python / Uvicorn (ASGI)                [high] evidence: Server header: 'uvicorn'
+
+==============================================================================
+[5] PORT SCAN ù 127.0.0.1 (python TCP connect engine)
+==============================================================================
+  engine    : python-connect-fallback
+  scan note: python-asyncio connect scan (nmap unavailable)
+  open ports: 3
+    135/tcp open   service=msrpc        product=-          version=-
+    445/tcp open   service=microsoft-ds product=-          version=-
+    8000/tcp open   service=http-alt     product=uvicorn    version=-
+
+==============================================================================
+[6] END-TO-END API SCAN ù POST /api/scan on 127.0.0.1
+==============================================================================
+  /api/health -> 200
+  validate -> 200: {"valid": true, "authorization": {"authorized": true, "reason": "Local/lab address (loopback or private range) \u2014 allowed for lab scanning."}, "warnings": [{"level": "warning", "message": "nmap binary not found \u201
+  validate (unauthorized public IP) -> 200: {"valid": false, "authorization": {"authorized": false, "reason": "Active scanning of public target '203.0.113.10' is denied by default. Authorize it by passing an explicit scope list for the scan, or
+  start    -> 200: {'scan_id': '09de3161-ed32-4585-8d30-23f8455df6b9'}
+  status   -> running  events=4
+  status   -> running  events=4
+  status   -> running  events=4
+  status   -> running  events=4
+  status   -> running  events=4
+  status   -> running  events=4
+  status   -> running  events=4
+  status   -> running  events=4
+  status   -> running  events=4
+  status   -> running  events=4
+  status   -> running  events=4
+  status   -> running  events=4
+  status   -> running  events=4
+  status   -> running  events=4
+  status   -> running  events=12
+  status   -> running  events=12
+  status   -> running  events=12
+  status   -> done     events=18
+  streamed 18 SSE event(s): {'start': 1, 'progress': 10, 'module_start': 3, 'recon': 1, 'ports': 1, 'tech': 1, 'done': 1}
+  persisted project id=36ccf082à scans=2 summary={"subdomains": 0, "ports": 3, "cves": 0, "web": 0, "web_vulns": 0, "technologies": 1, "whois": "absent"}
+  stored results: ports=3 engine=python-connect-fallback technologies=1 whois=no subdomains=0
+
+==============================================================================
+PHASE 4 EVIDENCE COMPLETE
+==============================================================================

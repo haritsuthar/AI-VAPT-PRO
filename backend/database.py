@@ -293,8 +293,13 @@ def _summary(results: dict) -> dict:
         "subdomains": len(results.get("recon", {}).get("subdomains", [])),
         "ports":      len(results.get("ports", {}).get("open_ports", [])),
         "cves":       results.get("cve", {}).get("total_cves", 0),
-        "web":        results.get("web", {}).get("total", 0),
+        "web":        results.get("web", {}).get("total_findings",
+                     results.get("web", {}).get("total", 0)),
         "web_vulns":  results.get("web_vulnerabilities", {}).get("total_findings", 0),
+        "web_confirmed": (results.get("web_vulnerabilities", {}).get("summary", {})
+                          or {}).get("by_status", {}).get("confirmed", 0),
+        "technologies": len(results.get("tech", {}).get("technologies", [])),
+        "whois":      "present" if results.get("recon", {}).get("whois") else "absent",
     }
 
 

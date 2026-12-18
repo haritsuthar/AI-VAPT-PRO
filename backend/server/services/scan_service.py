@@ -10,7 +10,12 @@ from scanner.port_scanner import PortScanner
 from scanner.cve_scanner import CVEScanner
 from scanner.web_scanner import WebScanner
 from scanner.web.web_scanner_orchestrator import WebVulnerabilityScanner, WebScanConfiguration
+from scanner.web.finding_normalizer import standardize_web_results
 from scanner.scope import validate_scope, get_scope_summary
+from scanner.authorization import authorize_target
+from scanner.whois_lookup import WhoisLookup
+from scanner.tech_fingerprint import TechFingerprint
+from scanner.fallback_port_scanner import FallbackPortScanner
 from scanner.notifications import get_notification_manager
 from scanner.webhooks import get_webhook_manager, WebhookEvent
 from database import save_project
@@ -114,21 +119,25 @@ async def _execute_scan(state):
         except Exception as webhook_err:
             logger.warning(f"Webhook trigger failed: {webhook_err}")
         
-        # Validate target for active scans
+        # Authorization gate for ACTIVE (intrusive) scanning.
+        # Passive scans never reach this branch and are never gated.
         is_active = req.scan_classification == "active"
         if is_active or req.ports or req.web:
-            try:
-                if not validate_scope(req.target, req.scope):
-                    error_msg = f"Target '{req.target}' is NOT in authorized scope. {get_scope_summary(req.scope or [])}"
-                    push("module_error", module="scope", message=error_msg)
-                    state.status = "error"
-                    raise ValueError(error_msg)
-                if req.scope:
-                    push("progress", message=f"✓ Target verified in scope. {get_scope_summary(req.scope)}")
-            except ValueError as e:
-                push("module_error", module="scope", message=str(e))
+            authorized, reason = authorize_target(req.target, req.scope)
+            if not authorized:
+                error_msg = f"Authorization denied: {reason}"
+                push("module_error", module="authorization", message=error_msg)
                 state.status = "error"
-                raise
+                raise ValueError(error_msg)
+            push("progress", message=f"✓ Target authorized — {reason}")
+        # Optional strict scope list check (narrower than authorization)
+        if req.scope:
+            if not validate_scope(req.target, req.scope):
+                error_msg = f"Target '{req.target}' is NOT in authorized scope. {get_scope_summary(req.scope)}"
+                push("module_error", module="scope", message=error_msg)
+                state.status = "error"
+                raise ValueError(error_msg)
+            push("progress", message=f"✓ Target verified in scope. {get_scope_summary(req.scope)}")
         
         # Determine which modules to run based on scan classification
         is_passive = req.scan_classification == "passive"
@@ -139,6 +148,31 @@ async def _execute_scan(state):
             try:
                 scanner = ReconScanner(req.target, wordlist=req.recon_wordlist)
                 results["recon"] = await scanner.run(progress_cb=push_progress)
+
+                # WHOIS/RDAP registration lookup — domains only, passive
+                try:
+                    from scanner.scope import normalize_target
+                    try:
+                        _norm, _ttype = normalize_target(req.target)
+                    except ValueError:
+                        _ttype = None
+                    if _ttype in ("domain", "url"):
+                        whois_result = await WhoisLookup(req.target).run()
+                        if whois_result.get("error"):
+                            push("progress", message=f"[recon] WHOIS unavailable: {whois_result['error']}")
+                        else:
+                            results["recon"]["whois"] = whois_result
+                            push("progress", message=(
+                                "[recon] WHOIS/RDAP: registrar={registrar} registered={registered}".format(
+                                    registrar=whois_result.get("registrar") or "n/a",
+                                    registered=whois_result.get("events", {}).get("registration", "n/a"),
+                                )
+                            ))
+                    else:
+                        push("progress", message="[recon] WHOIS skipped — target is an IP address, RDAP is domain-based.")
+                except Exception as e:
+                    push("progress", message=f"[recon] WHOIS lookup failed: {e}")
+
                 push("recon", data=results["recon"])
             except Exception as e:
                 push("module_error", module="recon", message=str(e))
@@ -167,6 +201,18 @@ async def _execute_scan(state):
                 push("progress", message=f"Launching nmap on {req.target} (range: {req.port_range}, type: {req.scan_type})…")
                 results["ports"] = await loop.run_in_executor(None, port_scanner.run)
                 state.port_scanner = None
+
+                # Fallback engine: if nmap is unavailable, run the real
+                # Python asyncio connect scanner instead of failing.
+                ports_error = results["ports"].get("error", "")
+                if ports_error and "nmap" in ports_error.lower():
+                    push("progress", message=(
+                        "nmap not installed on this host — falling back to the built-in "
+                        "Python TCP connect scanner (connect scans only, no OS/NSE detection)."
+                    ))
+                    fb = FallbackPortScanner(target=req.target, port_range=req.port_range)
+                    results["ports"] = await fb.run(progress_cb=push_progress)
+
                 logger.info(f"[SERVER] Port scan completed for {req.target}, found {len(results['ports'].get('open_ports', []))} ports")
                 if state.status == "stopped":
                     push("module_error", module="ports", message="Stopped by user.")
@@ -202,6 +248,42 @@ async def _execute_scan(state):
             or req.existing_ports
             or []
         )
+
+        # Technology fingerprinting — one real HTTP GET against the target
+        # (its own URL, or an HTTP port discovered by the port scan).
+        if (req.recon or req.full_scan or is_passive or is_hybrid or req.ports) and state.status != "stopped":
+            push("module_start", module="tech")
+            try:
+                from scanner.scope import normalize_target
+                tech_url = None
+                try:
+                    _norm, _ttype = normalize_target(req.target)
+                except ValueError:
+                    _ttype = None
+                if _ttype == "url":
+                    tech_url = req.target
+                else:
+                    http_port = next(
+                        (p["port"] for p in open_ports
+                         if p.get("service", "") in ("http", "http-alt", "http-proxy", "https")),
+                        None,
+                    )
+                    if http_port:
+                        scheme = "https" if http_port in (443, 8443) else "http"
+                        tech_url = f"{scheme}://{req.target}:{http_port}"
+                    elif _ttype in ("domain", "ip"):
+                        tech_url = f"http://{req.target}"
+
+                tech_result = await TechFingerprint(tech_url).run()
+                if tech_result.get("error"):
+                    push("progress", message=f"[tech] fingerprint unavailable: {tech_result['error']}")
+                else:
+                    results["tech"] = tech_result
+                    names = ", ".join(t["name"] for t in tech_result["technologies"]) or "none detected"
+                    push("progress", message=f"[tech] technologies detected: {names}")
+                    push("tech", data=tech_result)
+            except Exception as e:
+                push("module_error", module="tech", message=str(e))
 
         # CVE scanning works with both port data AND OSINT recon data
         if (req.cve or req.full_scan or is_passive or is_hybrid) and state.status != "stopped":
@@ -248,13 +330,18 @@ async def _execute_scan(state):
                         web_url = f"https://{req.target}"
                 
                 web_scanner = WebScanner(web_url, depth=req.web_depth)
-                results["web"] = await web_scanner.run(progress_cb=push_progress)
+                raw_web = await web_scanner.run(progress_cb=push_progress)
+                # Normalize into the standardized finding schema (CWE, remediation,
+                # confirmed/suspected status, confidence, honest CVSS labelling).
+                results["web"] = standardize_web_results(raw_web, engine="simple")
                 push("web", data=results["web"])
             except Exception as e:
                 push("module_error", module="web", message=str(e))
         
-        # Comprehensive Web Vulnerability Scanner
-        if (req.web_vulnerability_scan or req.full_scan or is_active or is_hybrid) and not is_passive and state.status != "stopped":
+        # Comprehensive Web Vulnerability Scanner — runs only when explicitly
+        # requested (module toggle, full scan, or hybrid classification).
+        # Bare 'active' classification no longer implies the full web suite.
+        if (req.web_vulnerability_scan or req.full_scan or is_hybrid) and not is_passive and state.status != "stopped":
             push("module_start", module="web_vulnerabilities")
             try:
                 web_url = req.target
@@ -283,6 +370,7 @@ async def _execute_scan(state):
                     test_sensitive_data=req.web_test_sensitive_data,
                     test_business_logic=req.web_test_business_logic,
                     test_rate_limiting=req.web_test_rate_limiting,
+                    test_xxe=getattr(req, "web_test_xxe", True),
                     max_pages_to_crawl=50,
                     max_payloads_per_param=30,
                     rate_limit_delay=0.1,
@@ -297,24 +385,35 @@ async def _execute_scan(state):
                     return await loop.run_in_executor(None, web_vuln_scanner.run_scan)
                 
                 web_vuln_results = await run_web_scan()
-                results["web_vulnerabilities"] = web_vuln_results
-                
-                total_findings = web_vuln_results.get("total_findings", 0)
-                high_severity = web_vuln_results.get("high_severity_count", 0)
-                push("progress", message=f"Web vulnerability scan complete: {total_findings} total findings ({high_severity} high severity)")
-                push("web_vulnerabilities", data=web_vuln_results)
-                
-                # Send notifications for critical web vulnerabilities
-                vulnerabilities = web_vuln_results.get("vulnerabilities", [])
+                # Standardize every finding (name/severity/endpoint/evidence/CWE/
+                # remediation/confidence/status/cvss-provenance) before storage.
+                results["web_vulnerabilities"] = standardize_web_results(
+                    web_vuln_results, engine="orchestrator")
+
+                total_findings = results["web_vulnerabilities"]["total_findings"]
+                high_severity = results["web_vulnerabilities"]["high_severity_count"]
+                status_counts = results["web_vulnerabilities"]["summary"]["by_status"]
+                push("progress", message=(
+                    f"Web vulnerability scan complete: {total_findings} finding(s) "
+                    f"({high_severity} high severity; "
+                    f"{status_counts.get('confirmed', 0)} confirmed / "
+                    f"{status_counts.get('suspected', 0)} suspected)"
+                ))
+                push("web_vulnerabilities", data=results["web_vulnerabilities"])
+
+                # Send notifications for critical/high web vulnerabilities
+                vulnerabilities = results["web_vulnerabilities"].get("findings", [])
                 for vuln in vulnerabilities:
-                    severity = vuln.get("severity", "medium").lower()
+                    severity = str(vuln.get("severity", "medium")).lower()
                     if severity in ["critical", "high"]:
                         await _send_notification_for_finding(
                             state,
-                            finding_title=f"Web Vulnerability: {vuln.get('type', 'Unknown')}",
+                            finding_title=f"Web Vulnerability: {vuln.get('name', 'Unknown')}",
                             finding_details={
-                                "type": vuln.get("type", "Unknown"),
+                                "type": vuln.get("name", "Unknown"),
                                 "severity": severity,
+                                "status": vuln.get("status", "suspected"),
+                                "cwe_id": vuln.get("cwe_id", ""),
                                 "description": vuln.get("description", "")[:500],
                                 "url": vuln.get("url", ""),
                                 "target": req.target,

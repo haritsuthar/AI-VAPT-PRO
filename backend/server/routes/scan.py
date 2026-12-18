@@ -50,6 +50,7 @@ class ScanRequest(BaseModel):
     web_test_sensitive_data: bool = True
     web_test_business_logic: bool = True
     web_test_rate_limiting: bool = True
+    web_test_xxe: bool = True
     recon_wordlist: str = "subdomains-top5000.txt"
     existing_ports: Optional[list] = None
     project_name: Optional[str] = None
@@ -164,7 +165,8 @@ async def start_scan_from_json(req: JSONScanRequest, app=None):
         "web_test_misconfiguration": "headers" in instruction.modules or "all" in instruction.modules,
         "web_test_sensitive_data": "all" in instruction.modules,
         "web_test_business_logic": "all" in instruction.modules,
-        "web_test_rate_limiting": "all" in instruction.modules,
+        "web_test_rate_limiting": "rate_limiting" in instruction.modules or "all" in instruction.modules,
+        "web_test_xxe": "xxe" in instruction.modules or "all" in instruction.modules,
         "scope": instruction.scope,
         "override_robots_txt": instruction.advanced_config.skip_robots_txt,
         "skip_ping": True,
@@ -263,12 +265,23 @@ async def get_json_schema():
 async def validate_scan(req: ScanRequest):
     """Validate a scan configuration and return any warnings."""
     warnings = []
+    authorization = None
     
     # Validate target
     if not req.target or not req.target.strip():
         raise HTTPException(status_code=400, detail="Target is required")
     
     target = req.target.strip()
+
+    # Authorization verdict for active scans — surfaced before any scan starts
+    from scanner.authorization import authorize_target
+    authorized, reason = authorize_target(target, req.scope)
+    authorization = {"authorized": authorized, "reason": reason}
+    is_intrusive = req.ports or req.web or req.full_scan or req.scan_classification == "active"
+    if is_intrusive and not authorized:
+        warnings.append({"level": "error", "message": reason})
+    elif not is_intrusive:
+        authorization["note"] = "Passive scan — authorization gate not applied (OSINT/DNS only)."
     
     # Check for common target issues
     if len(target) > 255:
@@ -286,8 +299,13 @@ async def validate_scan(req: ScanRequest):
     # Warn if port range is not top-1000 (slower scans)
     if req.port_range not in ["top-1000", "top-100"]:
         warnings.append({"level": "warning", "message": f"Non-standard port range: {req.port_range}. Scan may take longer."})
+
+    # Inform when the nmap fallback engine will be used
+    from wsl_config import wsl
+    if (req.ports or req.full_scan) and not (wsl.nmap_path):
+        warnings.append({"level": "warning", "message": "nmap binary not found — the built-in Python TCP connect scanner will be used (connect scans only, no OS/NSE detection)."})
     
-    return {"valid": True, "warnings": warnings}
+    return {"valid": authorized or not is_intrusive, "authorization": authorization, "warnings": warnings}
 
 
 @router.post("/scan")

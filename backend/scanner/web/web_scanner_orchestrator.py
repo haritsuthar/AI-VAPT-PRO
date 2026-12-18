@@ -24,6 +24,7 @@ from scanner.web.file_misconfig_tester import FileHandlingTester, SecurityMiscon
 from scanner.web.sensitive_data_tester import SensitiveDataTester
 from scanner.web.business_logic_tester import BusinessLogicTester
 from scanner.web.ratelimit_tester import RateLimitTester
+from scanner.web.xxe_tester import XXETester
 from scanner.web.evidence_collector import VulnerabilityAggregator
 
 logger = logging.getLogger(__name__)
@@ -68,6 +69,7 @@ class WebScanConfiguration:
     test_sensitive_data: bool = True
     test_business_logic: bool = True
     test_rate_limiting: bool = True
+    test_xxe: bool = True
     
     # Performance tuning
     max_pages_to_crawl: int = 100
@@ -145,6 +147,10 @@ class WebVulnerabilityScanner:
             # Phase 8: Misconfiguration Testing
             if self.config.test_misconfiguration:
                 self._run_misconfiguration_tests()
+
+            # Phase 8b: XXE Testing (error/reflection-based, safe payloads)
+            if self.config.test_xxe:
+                self._run_xxe_tests()
             
             # Phase 9: Sensitive Data Testing
             if self.config.test_sensitive_data:
@@ -416,6 +422,29 @@ class WebVulnerabilityScanner:
         except Exception as e:
             logger.warning(f"Misconfiguration testing failed: {e}")
     
+    def _run_xxe_tests(self):
+        """Phase 8b: XML External Entity testing with safe, error/reflection-based probes."""
+        logger.info("Phase 8b: XXE Testing")
+
+        try:
+            tester = XXETester(timeout=self.config.request_timeout,
+                               verify_ssl=self.config.verify_ssl)
+
+            findings = tester.test_target(
+                self.config.target_url,
+                depth=self.config.depth,
+                discovered_endpoints=self.discovered_endpoints,
+            )
+
+            if findings:
+                self.aggregator.collector.add_findings_batch(findings, "XXE Testing")
+                logger.info(f"Found {len(findings)} XXE finding(s)")
+
+            self.scan_stats["phases_completed"].append("xxe")
+
+        except Exception as e:
+            logger.warning(f"XXE testing failed: {e}")
+
     def _run_sensitive_data_tests(self):
         """Phase 9: Sensitive Data Exposure"""
         logger.info("Phase 9: Sensitive Data Testing")
