@@ -1,0 +1,259 @@
+==============================================================================
+  AI-VAPT PRO — HOW TO RUN THE PROJECT
+  Complete command reference for Windows PowerShell
+==============================================================================
+
+PROJECT ROOT:  D:\PROJECTS\AI-VAPT-MERGED\
+BACKEND:       D:\PROJECTS\AI-VAPT-MERGED\backend\
+FRONTEND:      D:\PROJECTS\AI-VAPT-MERGED\frontend\
+
+Python:  3.13.17 (venv already created at backend\venv\)
+Node.js: v26.15.0
+npm:     11.5.2
+
+------------------------------------------------------------------------------
+  SECTION 1 — FIRST-TIME SETUP (run once)
+------------------------------------------------------------------------------
+
+  Skip this section if you have already done the setup.
+  The venv and node_modules are already present in this workspace.
+
+  1a. Create the Python virtual environment (backend\venv\)
+  ----------------------------------------------------------
+  cd D:\PROJECTS\AI-VAPT-MERGED\backend
+  python -m venv venv
+
+  1b. Install Python dependencies
+  ---------------------------------
+  cd D:\PROJECTS\AI-VAPT-MERGED\backend
+  venv\Scripts\pip.exe install -r requirements.txt
+
+  1c. Create your .env file from the template
+  --------------------------------------------
+  cd D:\PROJECTS\AI-VAPT-MERGED\backend
+  copy .env.example .env
+
+  Open backend\.env and set at minimum:
+    AUTHORIZED_SCOPE=*          (allows all targets — lab/dev use only)
+    or
+    AUTHORIZED_SCOPE=127.0.0.1,192.168.0.0/16   (restrict to your lab)
+
+  1d. Install frontend dependencies
+  -----------------------------------
+  cd D:\PROJECTS\AI-VAPT-MERGED\frontend
+  npm install
+
+  1e. Build the frontend production bundle
+  -----------------------------------------
+  cd D:\PROJECTS\AI-VAPT-MERGED\frontend
+  npm run build
+  (outputs to frontend\dist\ — already done, skip if dist\ exists)
+
+
+------------------------------------------------------------------------------
+  SECTION 2 — EVERYDAY RUN (production mode — backend serves everything)
+------------------------------------------------------------------------------
+
+  One command. The backend starts, serves the API AND the React UI.
+
+  cd D:\PROJECTS\AI-VAPT-MERGED\backend
+  venv\Scripts\python.exe run.py
+
+  When you see this, the platform is ready:
+
+    [AI-VAPT PRO] Starting backend on http://0.0.0.0:8000
+    [AI-VAPT PRO] API docs: http://localhost:8000/docs
+    [AI-VAPT PRO] Health:   http://localhost:8000/api/health
+    INFO:     Application startup complete.
+    INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+  OPEN IN BROWSER:
+    Main UI:       http://localhost:8000
+    API Docs:      http://localhost:8000/docs
+    Health Check:  http://localhost:8000/api/health
+
+  STOP: press CTRL+C in the terminal.
+
+
+------------------------------------------------------------------------------
+  SECTION 3 — DEVELOPMENT MODE (hot-reload UI + backend)
+------------------------------------------------------------------------------
+
+  Open TWO separate terminals.
+
+  Terminal 1 — start the backend:
+  ---------------------------------
+  cd D:\PROJECTS\AI-VAPT-MERGED\backend
+  venv\Scripts\python.exe run.py
+
+  Terminal 2 — start the frontend dev server:
+  ---------------------------------------------
+  cd D:\PROJECTS\AI-VAPT-MERGED\frontend
+  npm run dev
+
+  OPEN IN BROWSER:
+    Dev UI (hot-reload):  http://localhost:5173
+    API directly:         http://localhost:8000
+    API Docs:             http://localhost:8000/docs
+
+  The Vite dev server proxies all /api requests to http://localhost:8000
+  automatically. No extra configuration needed.
+
+  STOP BOTH: press CTRL+C in each terminal.
+
+
+------------------------------------------------------------------------------
+  SECTION 4 — REBUILD THE FRONTEND (after UI code changes)
+------------------------------------------------------------------------------
+
+  cd D:\PROJECTS\AI-VAPT-MERGED\frontend
+  npm run build
+
+  Then restart the backend so it picks up the new dist\ files:
+  cd D:\PROJECTS\AI-VAPT-MERGED\backend
+  venv\Scripts\python.exe run.py
+
+
+------------------------------------------------------------------------------
+  SECTION 5 — RUN THE TESTS
+------------------------------------------------------------------------------
+
+  Run the full custom test suite (77 tests, ~12 seconds):
+  --------------------------------------------------------
+  cd D:\PROJECTS\AI-VAPT-MERGED\backend
+  venv\Scripts\python.exe -m pytest tests\test_phase4_modules.py tests\test_phase5_web_scan.py tests\test_phase6_intel.py tests\test_phase8_reporting_db.py -v
+
+  Expected result:  77 passed, 6 warnings
+
+  Run a specific suite:
+  ----------------------
+  venv\Scripts\python.exe -m pytest tests\test_phase4_modules.py -v
+  venv\Scripts\python.exe -m pytest tests\test_phase5_web_scan.py -v
+  venv\Scripts\python.exe -m pytest tests\test_phase6_intel.py -v
+  venv\Scripts\python.exe -m pytest tests\test_phase8_reporting_db.py -v
+
+  Run with coverage report:
+  --------------------------
+  cd D:\PROJECTS\AI-VAPT-MERGED\backend
+  venv\Scripts\python.exe -m pytest tests\test_phase4_modules.py tests\test_phase5_web_scan.py tests\test_phase6_intel.py tests\test_phase8_reporting_db.py --cov=scanner --cov=server --cov-report=html:htmlcov --cov-fail-under=0
+  start htmlcov\index.html
+
+
+------------------------------------------------------------------------------
+  SECTION 6 — CHECK IF EVERYTHING IS WORKING
+------------------------------------------------------------------------------
+
+  With the backend running, run these in a NEW PowerShell window:
+
+  Health check (should return {"status":"ok","database":{"ok":true},...}):
+  -------------------------------------------------------------------------
+  $ProgressPreference = 'SilentlyContinue'
+  Invoke-RestMethod http://localhost:8000/api/health | ConvertTo-Json -Depth 3
+
+  List projects (returns [] if no scans done yet):
+  --------------------------------------------------
+  Invoke-RestMethod http://localhost:8000/api/projects | ConvertTo-Json
+
+  Dashboard stats:
+  -----------------
+  Invoke-RestMethod http://localhost:8000/api/dashboard | ConvertTo-Json -Depth 3
+
+
+------------------------------------------------------------------------------
+  SECTION 7 — ENVIRONMENT VARIABLES (backend\.env)
+------------------------------------------------------------------------------
+
+  Key settings — edit backend\.env before running:
+
+  VAPT_PORT=8000
+    Port the backend listens on. Change if 8000 is in use.
+
+  CORS_ORIGINS=http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,http://127.0.0.1:3000
+    Frontend origins allowed to call the API.
+    For production: CORS_ORIGINS=https://yourdomain.com
+
+  AUTHORIZED_SCOPE=
+    Comma-separated domains, IPs, or CIDRs allowed for ACTIVE scanning.
+    Examples:
+      AUTHORIZED_SCOPE=*                          (allow all — lab only)
+      AUTHORIZED_SCOPE=127.0.0.1,192.168.1.0/24  (restrict to lab)
+      AUTHORIZED_SCOPE=lab.internal,10.0.0.0/8   (internal network)
+
+  NVD_API_KEY=
+    Optional. Free key from https://nvd.nist.gov/developers/request-an-api-key
+    Without it: 5 CVE lookups per 30 seconds.
+    With it:   50 CVE lookups per 30 seconds.
+
+  LOG_LEVEL=INFO
+    Change to DEBUG for verbose logging, WARNING for quieter output.
+
+
+------------------------------------------------------------------------------
+  SECTION 8 — WHAT TO DO IF SOMETHING BREAKS
+------------------------------------------------------------------------------
+
+  Port 8000 already in use:
+    netstat -ano | findstr :8000
+    Stop-Process -Id <PID_FROM_ABOVE> -Force
+
+  Frontend not loading at http://localhost:8000:
+    cd D:\PROJECTS\AI-VAPT-MERGED\frontend
+    npm run build
+    (then restart backend)
+
+  Backend crashes on import:
+    cd D:\PROJECTS\AI-VAPT-MERGED\backend
+    venv\Scripts\pip.exe install -r requirements.txt --force-reinstall
+
+  "Authorization denied" when starting a scan:
+    Open backend\.env and set:  AUTHORIZED_SCOPE=*
+    Then restart the backend.
+
+  Tests fail with "77 passed" count is different:
+    You may be running the original vapt-toolkit tests which have known
+    pre-existing failures unrelated to this project.
+    Always run ONLY the four phase test files listed in Section 5 above.
+
+
+------------------------------------------------------------------------------
+  SECTION 9 — DOCKER (alternative to manual setup)
+------------------------------------------------------------------------------
+
+  cd D:\PROJECTS\AI-VAPT-MERGED\backend
+  docker-compose up --build
+
+  Runs backend + frontend in containers. Ports exposed: 8000 (backend/UI).
+  Stop: docker-compose down
+
+
+------------------------------------------------------------------------------
+  SECTION 10 — QUICK REFERENCE CARD
+------------------------------------------------------------------------------
+
+  PRODUCTION (1 terminal):
+    cd D:\PROJECTS\AI-VAPT-MERGED\backend
+    venv\Scripts\python.exe run.py
+    → Open http://localhost:8000
+
+  DEV MODE (2 terminals):
+    Terminal 1: cd D:\PROJECTS\AI-VAPT-MERGED\backend && venv\Scripts\python.exe run.py
+    Terminal 2: cd D:\PROJECTS\AI-VAPT-MERGED\frontend && npm run dev
+    → Open http://localhost:5173
+
+  TESTS:
+    cd D:\PROJECTS\AI-VAPT-MERGED\backend
+    venv\Scripts\python.exe -m pytest tests\test_phase4_modules.py tests\test_phase5_web_scan.py tests\test_phase6_intel.py tests\test_phase8_reporting_db.py -v
+
+  REBUILD FRONTEND:
+    cd D:\PROJECTS\AI-VAPT-MERGED\frontend && npm run build
+
+  HEALTH CHECK:
+    Invoke-RestMethod http://localhost:8000/api/health
+
+  URLS WHEN RUNNING:
+    UI:        http://localhost:8000
+    API Docs:  http://localhost:8000/docs
+    Health:    http://localhost:8000/api/health
+    Dev UI:    http://localhost:5173  (dev mode only)
+
+==============================================================================

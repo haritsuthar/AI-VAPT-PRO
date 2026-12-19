@@ -1,8 +1,0 @@
-D:\PROJECTS\AI-VAPT-MERGED\backend\venv\Lib\site-packages\requests\__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.1) or chardet (7.7.0)/charset_normalizer (3.5.3) doesn't match a supported version!
-  warnings.warn(
-health -> 200 status=ok db_ok=True nmap=False keys=['database', 'platform', 'python_version', 'status', 'timestamp', 'tools']
-scan final=done findings=5 status={"confirmed": 5, "suspected": 0}
-finding names: ['Directory Listing Enabled', 'Missing Security Header', 'SQL Injection (Error-Based)', 'XML External Entity (XXE)', 'XSS']
-orchestrator SQLi present: False
-orchestrator XSS present: False
-exports post-fix: json=200/5800B exec_pdf=200/2780B
