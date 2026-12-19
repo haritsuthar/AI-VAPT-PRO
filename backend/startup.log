@@ -1,0 +1,56 @@
+[AI-VAPT PRO] Starting backend on http://0.0.0.0:8000
+[AI-VAPT PRO] API docs: http://localhost:8000/docs
+[AI-VAPT PRO] Health:   http://localhost:8000/api/health
+INFO:     127.0.0.1:62656 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62660 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61838 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61840 - "GET /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61843 - "GET /api/projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61844 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61853 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61855 - "GET /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61868 - "POST /api/scan/validate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61871 - "POST /api/scan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61901 - "GET /api/scan/4c4cc474-52b2-45df-b005-9f0cbe254de5/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61917 - "GET /api/scan/4c4cc474-52b2-45df-b005-9f0cbe254de5/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61931 - "GET /api/scan/4c4cc474-52b2-45df-b005-9f0cbe254de5/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61944 - "GET /api/scan/4c4cc474-52b2-45df-b005-9f0cbe254de5/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61959 - "GET /api/scan/4c4cc474-52b2-45df-b005-9f0cbe254de5/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61975 - "GET /api/scan/4c4cc474-52b2-45df-b005-9f0cbe254de5/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61991 - "GET /api/scan/4c4cc474-52b2-45df-b005-9f0cbe254de5/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62058 - "GET /api/scan/4c4cc474-52b2-45df-b005-9f0cbe254de5/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62098 - "GET /api/scan/4c4cc474-52b2-45df-b005-9f0cbe254de5/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62100 - "GET /api/scan/4c4cc474-52b2-45df-b005-9f0cbe254de5/stream HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62102 - "GET /api/exports/scan/1fab36bd-dfff-4dd5-8b39-9f4a879c0894?format=json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62107 - "GET /api/reports/executive/1fab36bd-dfff-4dd5-8b39-9f4a879c0894/pdf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64872 - "POST /api/scan/validate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64884 - "POST /api/scan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64914 - "GET /api/scan/0f79efb6-a885-4c30-9746-6d83a213f51d/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64930 - "GET /api/scan/0f79efb6-a885-4c30-9746-6d83a213f51d/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64943 - "GET /api/scan/0f79efb6-a885-4c30-9746-6d83a213f51d/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64969 - "GET /api/scan/0f79efb6-a885-4c30-9746-6d83a213f51d/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64982 - "GET /api/scan/0f79efb6-a885-4c30-9746-6d83a213f51d/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64996 - "GET /api/scan/0f79efb6-a885-4c30-9746-6d83a213f51d/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65009 - "GET /api/scan/0f79efb6-a885-4c30-9746-6d83a213f51d/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65064 - "GET /api/scan/0f79efb6-a885-4c30-9746-6d83a213f51d/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65111 - "GET /api/scan/0f79efb6-a885-4c30-9746-6d83a213f51d/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65113 - "GET /api/scan/0f79efb6-a885-4c30-9746-6d83a213f51d/stream HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65118 - "GET /api/exports/scan/744d78f1-51ab-4318-8244-0163ac572bf7?format=json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65120 - "GET /api/reports/executive/744d78f1-51ab-4318-8244-0163ac572bf7/pdf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58961 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58961 - "GET /assets/index-DNP7XnwH.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55804 - "GET /assets/index-aqcAVSmn.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58961 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55804 - "GET /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50204 - "GET /api/projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54981 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54981 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52003 - "GET /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52003 - "GET /api/projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52410 - "POST /api/scan/validate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52410 - "POST /api/scan/validate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52410 - "POST /api/scan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52410 - "GET /api/scan/b40d370a-cb23-4d6a-a664-f5eb7ea8b342/stream HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52410 - "GET /api/scan/b40d370a-cb23-4d6a-a664-f5eb7ea8b342/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57426 - "GET /api/projects/92567535-d95a-4a41-90e1-141e79b1668b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54329 - "GET /api/reports/executive/92567535-d95a-4a41-90e1-141e79b1668b/pdf HTTP/1.1" 200 OK

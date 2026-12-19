@@ -1,0 +1,11 @@
+VALIDATE -> valid=True authorized=True
+  WARN: nmap binary not found — the built-in Python TCP connect scanner will be used (connect scans only, no OS/NSE detection).
+STARTED  -> scan_id=0f79efb6-a88...
+FINISHED -> status=done events=22
+SSE      -> 22 events: {'start': 1, 'progress': 11, 'module_start': 4, 'ports': 1, 'tech': 1, 'web_vulnerabilities': 1, 'cve': 1, 'ai_analysis': 1, 'done': 1}
+WEB      -> findings=5 confirmed=5
+VULNS    -> ['Directory Listing Enabled', 'Missing Security Header', 'SQL Injection (Error-Based)', 'XML External Entity (XXE)', 'XSS']
+AI       -> engine=rule-based-analysis-engine prioritized=5
+EXPORT   -> json=200/5854B  exec_pdf=200/2781B
+PROJECT  -> persisted id=744d78f1-51a...
+DONE
