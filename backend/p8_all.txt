@@ -1,0 +1,37 @@
+........................................................................ [ 93%]
+.....                                                                    [100%]
+============================== warnings summary ===============================
+venv\Lib\site-packages\requests\__init__.py:113
+  D:\PROJECTS\AI-VAPT-MERGED\backend\venv\Lib\site-packages\requests\__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.1) or chardet (7.7.0)/charset_normalizer (3.5.3) doesn't match a supported version!
+    warnings.warn(
+
+venv\Lib\site-packages\reportlab\lib\rl_safe_eval.py:12
+  D:\PROJECTS\AI-VAPT-MERGED\backend\venv\Lib\site-packages\reportlab\lib\rl_safe_eval.py:12: DeprecationWarning: ast.NameConstant is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    haveNameConstant = hasattr(ast,'NameConstant')
+
+test_phase4_modules.py::TestFallbackPortScanner::test_detects_open_port_with_banner
+  D:\PROJECTS\AI-VAPT-MERGED\backend\venv\Lib\site-packages\pytest_asyncio\plugin.py:783: DeprecationWarning: The event_loop fixture provided by pytest-asyncio has been redefined in
+  D:\PROJECTS\AI-VAPT-MERGED\backend\tests\conftest.py:19
+  Replacing the event_loop fixture with a custom implementation is deprecated
+  and will lead to errors in the future.
+  If you want to request an asyncio event loop with a scope other than function
+  scope, use the "scope" argument to the asyncio mark when marking the tests.
+  If you want to return different types of event loops, use the event_loop_policy
+  fixture.
+  
+    warnings.warn(
+
+test_phase8_reporting_db.py::TestExportFormats::test_sarif_export_is_valid_sarif
+  D:\PROJECTS\AI-VAPT-MERGED\backend\scanner\reporters\sarif_reporter.py:412: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "startTimeUtc": datetime.utcnow().isoformat() + "Z",
+
+test_phase8_reporting_db.py::TestExportFormats::test_sarif_export_is_valid_sarif
+  D:\PROJECTS\AI-VAPT-MERGED\backend\scanner\reporters\sarif_reporter.py:413: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "endTimeUtc": datetime.utcnow().isoformat() + "Z",
+
+test_phase8_reporting_db.py::TestExportFormats::test_sarif_export_is_valid_sarif
+  D:\PROJECTS\AI-VAPT-MERGED\backend\scanner\reporters\sarif_reporter.py:81: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "generatedAt": datetime.utcnow().isoformat() + "Z",
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+77 passed, 6 warnings in 10.86s

@@ -73,38 +73,81 @@ class ExportGenerator:
         self.findings = self._extract_findings()
 
     def _extract_findings(self) -> List[Dict[str, Any]]:
-        """Extract all findings from scan results."""
+        """Extract all findings from scan results (standardized Phase 5/6 payloads first,
+        legacy raw scanner shapes as fallback)."""
         findings = []
 
-        # Web vulnerabilities
-        web_findings = self.results.get("web_vulnerabilities", {}).get("findings", [])
+        def _conf(finding: Dict[str, Any]) -> str:
+            raw = finding.get("confidence", "unknown")
+            if isinstance(raw, dict):
+                level = raw.get("level") or raw.get("score") or "unknown"
+                return str(level).lower()
+            return str(raw or "unknown").lower()
+
+        def _sev(value: Any, default: str = "unknown") -> str:
+            return str(value if value not in (None, "") else default).lower()
+
+        # Web vulnerabilities — standardized schema (finding_normalizer output)
+        web_findings = self.results.get("web_vulnerabilities", {}).get("findings", []) \
+            or self.results.get("web_vulnerabilities", {}).get("vulnerabilities", [])
         for finding in web_findings:
+            remediation = finding.get("remediation", "")
+            if isinstance(remediation, list):
+                remediation = "; ".join(remediation)
+            cvss = finding.get("cvss") or {}
             findings.append({
                 "type": "web_vulnerability",
-                "title": finding.get("title", "Unknown"),
-                "severity": finding.get("severity", "Unknown").lower(),
-                "confidence": finding.get("confidence", "Unknown").lower(),
+                "title": finding.get("name") or finding.get("title") or "Unknown",
+                "severity": _sev(finding.get("severity")),
+                "confidence": _conf(finding),
+                "status": str(finding.get("status", "suspected")).lower(),
                 "description": finding.get("description", ""),
-                "location": finding.get("url", ""),
+                "location": finding.get("endpoint") or finding.get("url", ""),
+                "parameter": finding.get("parameter", ""),
                 "evidence": finding.get("evidence", ""),
-                "remediation": finding.get("remediation", ""),
-                "cwe_id": self._get_cwe(finding.get("title", "")),
-                "owasp": self._get_owasp(finding.get("title", "")),
+                "remediation": remediation,
+                "cve_ids": list(finding.get("cve_ids", [])),
+                "cvss": cvss if isinstance(cvss, dict) else {},
+                "cwe_id": finding.get("cwe_id") or self._get_cwe(finding.get("name", "")),
+                "owasp": finding.get("owasp_category") or self._get_owasp(finding.get("name", "")),
             })
 
-        # CVEs
+        # CVE intelligence — standardized records (cve_intel output)
+        for cve in self.results.get("cve", {}).get("records", []):
+            cvss = cve.get("cvss") or {}
+            remediation = cve.get("remediation", [])
+            if isinstance(remediation, list):
+                remediation = "; ".join(remediation)
+            findings.append({
+                "type": "cve",
+                "title": cve.get("cve_id") or cve.get("id") or "Unknown CVE",
+                "severity": _sev(cve.get("severity"), "n/a"),
+                "confidence": "high" if (cvss.get("score") is not None) else "medium",
+                "description": cve.get("description", ""),
+                "location": (cve.get("affected") or {}).get("basis", "advisory correlation"),
+                "evidence": cve.get("evidence", f"CVSS: {cvss.get('score', 'N/A')} ({cvss.get('source', 'none')})"),
+                "remediation": remediation or "Apply the vendor advisory referenced in the record references.",
+                "cwe_id": cve.get("cwe_id") or None,
+                "owasp": "A06:2021 - Vulnerable and Outdated Components",
+            })
+
+        # CVEs — legacy raw correlations fallback (pre-standardization projects)
         cve_correlations = self.results.get("cve", {}).get("correlations", [])
         for correlation in cve_correlations:
-            for cve in correlation.get("cves", []):
+            for cve in correlation.get("cves", []) or correlation.get("records", []):
+                cid = cve.get("cve_id") or cve.get("id", "Unknown CVE")
+                if any(f["title"] == cid for f in findings if f["type"] == "cve"):
+                    continue
+                cvss = cve.get("cvss") or {}
                 findings.append({
                     "type": "cve",
-                    "title": cve.get("id", "Unknown CVE"),
-                    "severity": (cve.get("severity") or "unknown").lower(),
-                    "confidence": "high",
+                    "title": cid,
+                    "severity": _sev(cve.get("severity"), "n/a"),
+                    "confidence": "high" if (cvss.get("score") is not None or cve.get("score") not in (None, "", "N/A")) else "medium",
                     "description": cve.get("description", ""),
                     "location": correlation.get("service", "Unknown service"),
-                    "evidence": f"CVSS Score: {cve.get('cvss_score', 'N/A')}",
-                    "remediation": "Update to patched version",
+                    "evidence": f"CVSS Score: {cve.get('cvss_score', cve.get('score', 'N/A'))}",
+                    "remediation": "Apply the vendor advisory for this record.",
                     "cwe_id": None,
                     "owasp": "A06:2021 - Vulnerable and Outdated Components",
                 })
@@ -167,6 +210,17 @@ class ExportGenerator:
 
     def _get_metadata(self) -> Dict[str, Any]:
         """Get scan metadata."""
+        ai = self.results.get("ai_analysis") or {}
+        cve = self.results.get("cve") or {}
+        web = self.results.get("web_vulnerabilities") or {}
+        tech = self.results.get("tech") or {}
+        status_counts = {"confirmed": 0, "suspected": 0}
+        cve_links = 0
+        for f in self.findings:
+            if f.get("type") == "web_vulnerability":
+                status_counts[str(f.get("status", "suspected"))] = \
+                    status_counts.get(str(f.get("status", "suspected")), 0) + 1
+                cve_links += len(f.get("cve_ids", []) or [])
         return {
             "scan_date": self.timestamp,
             "target": self.target,
@@ -176,10 +230,24 @@ class ExportGenerator:
                 "recon": self.config.get("recon", False),
                 "ports": self.config.get("ports", False),
                 "web": self.config.get("web", False),
+                "web_vulnerability_scan": self.config.get("web_vulnerability_scan", False),
                 "cve": self.config.get("cve", False),
             },
             "total_findings": len(self.findings),
             "findings_by_severity": self._severity_summary(),
+            "findings_by_status": status_counts,
+            "cve_intelligence": {
+                "total_records": cve.get("total_cves", 0),
+                "by_severity": cve.get("summary", {}).get("by_severity", {}),
+                "sources": cve.get("sources_used", []),
+            },
+            "technologies": [t.get("name") for t in tech.get("technologies", [])] if isinstance(tech, dict) else [],
+            "ai_analysis": {
+                "generated_by": ai.get("generated_by", ""),
+                "model_claim": ai.get("model_claim", ""),
+                "disclaimer": ai.get("disclaimer", ""),
+                "executive_summary": ai.get("executive_summary", ""),
+            } if isinstance(ai, dict) and ai else None,
         }
 
     def _severity_summary(self) -> Dict[str, int]:
@@ -271,11 +339,15 @@ class ExportGenerator:
             "Type",
             "Title",
             "Severity",
+            "Status",
             "Confidence",
             "Location",
             "Description",
+            "Evidence",
             "Remediation",
             "CWE ID",
+            "CVE IDs",
+            "CVSS",
             "OWASP",
         ]
 
@@ -283,15 +355,21 @@ class ExportGenerator:
         writer.writeheader()
 
         for finding in findings:
+            cvss = finding.get("cvss") if isinstance(finding.get("cvss"), dict) else {}
             writer.writerow({
                 "Type": finding.get("type", ""),
                 "Title": finding.get("title", ""),
                 "Severity": finding.get("severity", ""),
+                "Status": finding.get("status", ""),
                 "Confidence": finding.get("confidence", ""),
                 "Location": finding.get("location", ""),
                 "Description": finding.get("description", ""),
+                "Evidence": finding.get("evidence", ""),
                 "Remediation": finding.get("remediation", ""),
                 "CWE ID": finding.get("cwe_id", ""),
+                "CVE IDs": ", ".join(finding.get("cve_ids", []) or []),
+                "CVSS": (f"{cvss.get('score')} ({cvss.get('source')})"
+                         if cvss.get("score") is not None else ""),
                 "OWASP": finding.get("owasp", ""),
             })
 

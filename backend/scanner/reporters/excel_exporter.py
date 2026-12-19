@@ -12,7 +12,6 @@ try:
     from openpyxl import Workbook
     from openpyxl.styles import (
         Font, PatternFill, Alignment, Border, Side,
-        ProtectedCell, DEFAULT_FONT
     )
     from openpyxl.utils import get_column_letter
     from openpyxl.worksheet.datavalidation import DataValidation

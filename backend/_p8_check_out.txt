@@ -1,0 +1,7 @@
+D:\PROJECTS\AI-VAPT-MERGED\backend\venv\Lib\site-packages\requests\__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.1) or chardet (7.7.0)/charset_normalizer (3.5.3) doesn't match a supported version!
+  warnings.warn(
+INFO:server.main:Mounted frontend static files from D:\PROJECTS\AI-VAPT-MERGED\frontend\dist
+imports OK
+endpoint_objects helper: True
+legacy bad call remains: False
+health paths: ['/api/health']

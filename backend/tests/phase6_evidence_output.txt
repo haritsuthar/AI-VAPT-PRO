@@ -1,0 +1,139 @@
+
+==============================================================================
+[1] LIVE CVE SCAN ΓÇö service 'uvicorn' version '0.31' (public advisory APIs)
+==============================================================================
+  total records=5 sources=['NVD', 'CIRCL', 'GitHub Advisory'] searchsploit=False
+  summary={"by_severity": {"High": 1, "Medium": 1, "Critical": 3}, "by_source": {"GitHub": 5}}
+  - CVE-2026-128977  sev=High     cvss=7.8 (provider:github) cwe=-
+      affected: port:8000 service=uvicorn version=0.31
+      refs: https://nvd.nist.gov/vuln/detail/CVE-2026-128977, https://github.com/advisories/GHSA-q547-vf7v-cc94
+      evidence: Correlated via advisory lookup keyword 'uvicorn 0.31' (basis: port:8000 service=uvicorn version=0.31). Applica
+  - CVE-2026-141740  sev=Medium   cvss=5.3 (provider:github) cwe=-
+      affected: port:8000 service=uvicorn version=0.31
+      refs: https://nvd.nist.gov/vuln/detail/CVE-2026-141740, https://github.com/advisories/GHSA-f6gf-j5x7-xh25
+      evidence: Correlated via advisory lookup keyword 'uvicorn 0.31' (basis: port:8000 service=uvicorn version=0.31). Applica
+  - CVE-2026-77039   sev=Critical cvss=8.1 (provider:github) cwe=-
+      affected: port:8000 service=uvicorn version=0.31
+      refs: https://nvd.nist.gov/vuln/detail/CVE-2026-77039, https://github.com/advisories/GHSA-vp96-93qv-ch2w
+      evidence: Correlated via advisory lookup keyword 'uvicorn 0.31' (basis: port:8000 service=uvicorn version=0.31). Applica
+  - CVE-2026-141691  sev=Critical cvss=9.6 (provider:github) cwe=-
+      affected: port:8000 service=uvicorn version=0.31
+      refs: https://nvd.nist.gov/vuln/detail/CVE-2026-141691, https://github.com/advisories/GHSA-r3hf-8f58-85fm
+      evidence: Correlated via advisory lookup keyword 'uvicorn 0.31' (basis: port:8000 service=uvicorn version=0.31). Applica
+  - CVE-2026-141710  sev=Critical cvss=9.6 (provider:github) cwe=-
+      affected: port:8000 service=uvicorn version=0.31
+      refs: https://nvd.nist.gov/vuln/detail/CVE-2026-141710, https://github.com/advisories/GHSA-jv53-3q23-wv4f
+      evidence: Correlated via advisory lookup keyword 'uvicorn 0.31' (basis: port:8000 service=uvicorn version=0.31). Applica
+
+==============================================================================
+[2] RECORD INTEGRITY CHECKS
+==============================================================================
+  records checked=5 problems=none
+
+==============================================================================
+[3] FINDING <-> CVE CORRELATION (token-overlap, verification required)
+==============================================================================
+  linked_findings=1 links=3 tokens=['8000']
+  finding cve_ids=['CVE-2026-128977', 'CVE-2026-141740', 'CVE-2026-77039']
+  finding cvss={'score': 7.8, 'vector': None, 'source': 'cve-correlated'}
+      link CVE-2026-128977: product token '8000' appears in the finding context and in the CVE lookup basis; verify affected-ver
+      link CVE-2026-141740: product token '8000' appears in the finding context and in the CVE lookup basis; verify affected-ver
+      link CVE-2026-77039: product token '8000' appears in the finding context and in the CVE lookup basis; verify affected-ver
+
+==============================================================================
+[4] AI-ASSISTED ANALYSIS (rule-based engine, disclaimed)
+==============================================================================
+  generated_by   : rule-based-analysis-engine
+  model_claim    : none ΓÇö deterministic templates over scanner output; no trained model is claimed
+  disclaimer     : AI-generated explanatory text produced by a rule-based analysis engine. It is distinct from scanner evidence: every factΓÇª
+  remote         : {"used": false, "note": "remote AI disabled \u2014 deterministic analysis only"}
+
+  --- executive summary ---
+  Executive summary for 127.0.0.1:8000 (AI-VAPT PRO backend lab) (scan type: active, generated 2026-12-19T06:43:50.807783+00:00):
+  - Web scanning recorded 1 finding(s): 1 confirmed and 0 suspected (Low:1).
+  - Highest-priority items: Missing Security Header (Low).
+  - CVE intelligence correlated 5 advisory record(s) (Critical:3, High:1, Medium:1); each requires applicability verification against the deployed versions.
+  - Technology fingerprinting observed: Python / Uvicorn (ASGI)
+  - Basis: scanner results only; this narrative adds interpretation, not new facts.
+
+  --- prioritized findings ---
+  #1 Missing Security Header sev=Low status=confirmed priority=64.9
+     The scan classified this issue as Missing Security Header with Low severity, marked confirmed based on the recorded evidence: "uvicorn server header protections absent". It was obs
+     remediation: add headers
+
+  --- CVE explainer (first record) ---
+  CVE-2026-128977 is recorded with severity High and CVSS 7.8 (source: provider:github)
+Advisory summary (verbatim, truncated): Use-after-free in the NXP Vivante/Galcore GPU kernel
+driver's DRM/Galcore bridge may allow a local low-privileged attacker to
+release video memory prematurely through the DRM interface, potentially
+resulting in arbitrary
+Correlated to this scan through lookup basis: port:8000 service=uvicorn version=0.31 (keyword 'uvicorn 0.31'); confirm the affected component and version match the target before acting.
+Reference links: https://nvd.nist.gov/vuln/detail/CVE-2026-128977 |
+
+  --- report outline sections ---
+  [Executive Summary]
+     Use the generated executive_summary text.
+  [Scope and Method]
+     List the authorized target, scan classification, and enabled modules from the scan config.
+     State that active scanning was gated by the target authorization policy.
+  [Findings Detail]
+     1. Missing Security Header ΓÇö Low / confirmed (WEB-DEMO-1)
+  [CVE Intelligence]
+     CVE-2026-128977 ΓÇö severity High
+     CVE-2026-141740 ΓÇö severity Medium
+     CVE-2026-77039 ΓÇö severity Critical
+     CVE-2026-141691 ΓÇö severity Critical
+  [Remediation Roadmap]
+     Priority 1: add headers
+  [Appendix: Evidence]
+     Attach per-finding evidence strings, payloads, and response snippets from the stored results.
+     Attach CVE record evidence strings describing the correlation basis.
+
+==============================================================================
+[5] END-TO-END API SCAN ΓÇö ports + CVE + AI analysis
+==============================================================================
+D:\PROJECTS\AI-VAPT-MERGED\backend\venv\Lib\site-packages\requests\__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.1) or chardet (7.7.0)/charset_normalizer (3.5.3) doesn't match a supported version!
+  warnings.warn(
+  validate -> 200: {"valid": true, "authorization": {"authorized": true, "reason": "Local/lab address (loopback or private range) \u2014 allowed for lab scanning."}, "warnings": [{"level": "warning", "message": "nmap bi
+  start    -> 200: {'scan_id': 'b10ce7ed-f808-4781-b6ea-bfde0490c0cc'}
+  status   -> running  events=6
+  status   -> running  events=6
+  status   -> running  events=14
+  status   -> running  events=14
+  status   -> running  events=14
+  status   -> running  events=14
+  status   -> running  events=14
+  status   -> running  events=14
+  status   -> running  events=14
+  status   -> running  events=15
+  status   -> running  events=15
+  status   -> running  events=15
+  status   -> running  events=15
+  status   -> running  events=15
+  status   -> running  events=15
+  status   -> running  events=16
+  status   -> running  events=16
+  status   -> running  events=16
+  status   -> running  events=16
+  status   -> running  events=16
+  status   -> running  events=16
+  status   -> running  events=16
+  status   -> done     events=21
+  SSE kinds: {'start': 1, 'progress': 11, 'module_start': 4, 'ports': 1, 'tech': 1, 'cve': 1, 'ai_analysis': 1, 'done': 1}
+  ai_analysis event: generated_by=rule-based-analysis-engine prioritized=0 cve_explained=9
+  persisted project id=53896fabΓÇª scans=1 summary={"subdomains": 0, "ports": 3, "cves": 9, "web": 0, "web_vulns": 0, "web_confirmed": 0, "cve_linked": 0, "ai": "present", "technologies": 1, "whois": "absent"}
+  stored cve: total=9 records=9 linkage={"linked_findings": 0}
+      sample CVE-2002-1873 sev=Medium cvss={'score': 5.0, 'vector': None, 'source': 'provider:nvd'} cwe=-
+  stored ai: generated_by=rule-based-analysis-engine model_claim=none ΓÇö deterministic templates over scanner output; no trained model is claimed
+
+  stored executive summary (first 500 chars):
+  Executive summary for 127.0.0.1 (scan type: active, generated 2026-12-19T06:44:14.519139+00:00):
+- Web scanning recorded 0 finding(s): 0 confirmed and 0 suspected.
+- Highest-priority items: no findings recorded.
+- CVE intelligence correlated 9 advisory record(s) (Critical:3, High:2, Medium:4); each requires applicability verification against the deployed versions.
+- Technology fingerprinting observed: Python / Uvicorn (ASGI)
+- Basis: scanner results only; this narrative adds interpretation, not 
+
+==============================================================================
+PHASE 6 EVIDENCE COMPLETE
+==============================================================================

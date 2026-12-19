@@ -1,0 +1,66 @@
+D:\PROJECTS\AI-VAPT-MERGED\backend\venv\Lib\site-packages\requests\__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.1) or chardet (7.7.0)/charset_normalizer (3.5.3) doesn't match a supported version!
+  warnings.warn(
+
+==============================================================================
+[1] SERVED FRONTEND
+==============================================================================
+  GET / -> 200 bytes=434
+  root div present: True
+  asset refs: js=True css=True
+  GET js asset -> 200; GET css asset -> 200
+  title tag: AI-VAPT PRO ΓÇö Vulnerability Assessment Platform
+
+==============================================================================
+[2] DASHBOARD PAGE DATA CALL
+==============================================================================
+  totals={"projects": 4, "ports": 3, "cves": 9, "subdomains": 0, "web": 0}
+  severity={"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0, "NONE": 0}
+  module_usage={"recon": 0, "ports": 1, "cve": 1, "web": 0}
+
+==============================================================================
+[3] PROJECTS PAGE CALLS
+==============================================================================
+  list -> 4 project(s)
+  detail id=b3ea7500ΓÇª target=http://127.0.0.1:59870 scans=1
+  detail keys: ['config', 'created_at', 'id', 'name', 'results', 'scan_count', 'scans', 'status', 'target', 'updated_at']
+
+==============================================================================
+[4] SCAN PAGE LIFECYCLE ΓÇö authorized vulnerable lab
+==============================================================================
+  validate -> 200 valid=True
+  start -> 200 scan_id=82c3a1dfΓÇª
+  final status -> done events=19
+  SSE kinds: {'start': 1, 'progress': 10, 'module_start': 3, 'ports': 1, 'web_vulnerabilities': 1, 'cve': 1, 'ai_analysis': 1, 'done': 1}
+  web payload: findings=3 status={"confirmed": 3, "suspected": 0}
+  ai payload: engine=rule-based-analysis-engine prioritized=3 cve_explainers=0
+  renderer-shape problems: none
+  stored detail: scans=1 web_findings=3 ai=True
+  history selectable entries: 1
+
+==============================================================================
+[5] PROJECT DETAIL EXPORT CALLS
+==============================================================================
+  export json      -> 200 ctype=application/json bytes=3067
+  export csv       -> 200 ctype=text/csv; charset=utf-8 bytes=1242
+  export html      -> 200 ctype=text/html; charset=utf-8 bytes=10081
+  export markdown  -> 200 ctype=text/markdown; charset=utf-8 bytes=2480
+  export xlsx      -> 500 ctype=application/json bytes=52
+  export sarif     -> 200 ctype=application/json bytes=20114
+  exec pdf   -> 200 ctype=application/pdf bytes=2629
+  exec html  -> 200 ctype=text/html; charset=utf-8 bytes=10591
+  exec data  -> 200 ctype=application/json bytes=5362
+
+==============================================================================
+PHASE 7 EVIDENCE COMPLETE
+==============================================================================
+
+=== [6] POST-FIX EXPORT VERIFICATION (all frontend export URLs) ===
+  export json -> 200 ctype=application/json bytes=3067
+  export csv -> 200 ctype=text/csv; charset=utf-8 bytes=1242
+  export html -> 200 ctype=text/html; charset=utf-8 bytes=10081
+  export markdown -> 200 ctype=text/markdown; charset=utf-8 bytes=2480
+  export xlsx -> 200 ctype=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet bytes=9230
+  export sarif -> 200 ctype=application/json bytes=20114
+  exec pdf -> 200 ctype=application/pdf bytes=2627
+  exec html -> 200 ctype=text/html; charset=utf-8 bytes=10591
+=== VERIFIED ===

@@ -13,6 +13,16 @@ DB_PATH = Path(__file__).parent / "vapt.db"
 _env_db = os.environ.get("DATABASE_PATH")
 if _env_db:
     DB_PATH = Path(_env_db)
+
+
+def set_db_path(path) -> None:
+    """Point this module's connection factory at another SQLite file.
+
+    Used by tests and tooling to exercise persistence against an isolated
+    database without touching the operational vapt.db.
+    """
+    global DB_PATH
+    DB_PATH = Path(path)
 # Allow override via environment variable (useful for Docker / testing)
 _env_db = os.environ.get("DATABASE_PATH")
 if _env_db:
@@ -298,6 +308,9 @@ def _summary(results: dict) -> dict:
         "web_vulns":  results.get("web_vulnerabilities", {}).get("total_findings", 0),
         "web_confirmed": (results.get("web_vulnerabilities", {}).get("summary", {})
                           or {}).get("by_status", {}).get("confirmed", 0),
+        "cve_linked": (results.get("cve", {}).get("finding_linkage", {})
+                       or {}).get("linked_findings", 0),
+        "ai":         "present" if results.get("ai_analysis") else "absent",
         "technologies": len(results.get("tech", {}).get("technologies", [])),
         "whois":      "present" if results.get("recon", {}).get("whois") else "absent",
     }
@@ -336,9 +349,15 @@ def dashboard_stats() -> dict:
             "SELECT scans FROM projects ORDER BY updated_at DESC"
         ).fetchall()
 
-    totals = {"projects": len(rows), "ports": 0, "cves": 0, "subdomains": 0, "web": 0}
+    totals = {"projects": len(rows), "ports": 0, "cves": 0, "subdomains": 0,
+              "web": 0, "web_vulns": 0, "technologies": 0}
     severity = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0, "NONE": 0}
-    module_usage = {"recon": 0, "ports": 0, "cve": 0, "web": 0}
+    module_usage = {"recon": 0, "ports": 0, "cve": 0, "web": 0,
+                    "web_vulnerabilities": 0, "tech": 0}
+
+    def _sev_key(value: str) -> str:
+        mapping = {"Critical": "CRITICAL", "High": "HIGH", "Medium": "MEDIUM", "Low": "LOW"}
+        return mapping.get(str(value).title(), "NONE")
 
     for r in rows:
         scans = json.loads(r["scans"] or "[]")
@@ -351,19 +370,20 @@ def dashboard_stats() -> dict:
         totals["cves"]       += sm["cves"]
         totals["subdomains"] += sm["subdomains"]
         totals["web"]        += sm["web"]
+        totals["web_vulns"]  += sm["web_vulns"]
+        totals["technologies"] += sm["technologies"]
 
-        for mod in ("recon", "ports", "cve", "web"):
-            if cfg.get("full_scan") or cfg.get(mod):
+        for mod in ("recon", "ports", "cve", "web", "web_vulnerabilities", "tech"):
+            if cfg.get("full_scan") or cfg.get(mod) or res.get(mod):
                 module_usage[mod] += 1
 
-        # CVE severity distribution: iterate through each CVE within each correlation
-        for corr in res.get("cve", {}).get("correlations", []):
-            for cve in corr.get("cves", []):
-                sev = (cve.get("severity") or "NONE").upper()
-                # Normalize non-standard severity values to NONE
-                if sev not in ("CRITICAL", "HIGH", "MEDIUM", "LOW", "NONE"):
-                    sev = "NONE"
-                severity[sev] = severity.get(sev, 0) + 1
+        # Severity distribution from standardized CVE records (Phase 6 payload)
+        for rec in res.get("cve", {}).get("records", []):
+            severity[_sev_key(rec.get("severity", ""))] += 1
+        # Web finding severities (standardized Phase 5 payloads, both engines)
+        for block_key in ("web_vulnerabilities", "web"):
+            for f in res.get(block_key, {}).get("findings", []):
+                severity[_sev_key(f.get("severity", ""))] += 1
 
     return {"totals": totals, "severity": severity, "module_usage": module_usage}
 

@@ -11,6 +11,8 @@ from scanner.cve_scanner import CVEScanner
 from scanner.web_scanner import WebScanner
 from scanner.web.web_scanner_orchestrator import WebVulnerabilityScanner, WebScanConfiguration
 from scanner.web.finding_normalizer import standardize_web_results
+from scanner.cve_intel import standardize_cve_results, correlate_findings
+from scanner.ai_analysis import AiAnalysisEngine
 from scanner.scope import validate_scope, get_scope_summary
 from scanner.authorization import authorize_target
 from scanner.whois_lookup import WhoisLookup
@@ -291,23 +293,27 @@ async def _execute_scan(state):
             try:
                 recon_data = results.get("recon") if is_passive else None
                 cve_scanner = CVEScanner(open_ports=open_ports or [], recon_data=recon_data)
-                results["cve"] = await cve_scanner.run(progress_cb=push_progress)
+                raw_cve = await cve_scanner.run(progress_cb=push_progress)
+                # Standardize every advisory record (severity casing, CVSS
+                # provenance, CWE when stated, canonical references, remediation
+                # pointers tied to advisory links, correlation basis evidence).
+                results["cve"] = standardize_cve_results(raw_cve)
                 push("cve", data=results["cve"])
-                
-                # Send notifications for critical CVEs
-                cves = results["cve"].get("vulnerabilities", [])
-                for cve in cves:
-                    severity = cve.get("severity", "medium").lower()
+
+                # Send notifications for critical CVEs — using standardized records
+                for cve in results["cve"].get("records", []):
+                    severity = str(cve.get("severity", "N/A")).lower()
                     if severity in ["critical", "high"]:
                         await _send_notification_for_finding(
                             state,
-                            finding_title=f"CVE Found: {cve.get('id', 'Unknown')}",
+                            finding_title=f"CVE Found: {cve.get('cve_id', 'Unknown')}",
                             finding_details={
-                                "cve_id": cve.get("id", "Unknown"),
+                                "cve_id": cve.get("cve_id", "Unknown"),
                                 "severity": severity,
+                                "cvss_score": (cve.get("cvss") or {}).get("score", "N/A"),
+                                "cwe_id": cve.get("cwe_id", ""),
                                 "description": cve.get("description", "")[:500],
                                 "target": req.target,
-                                "cvss_score": cve.get("cvss_score", "N/A"),
                             },
                             severity=severity,
                             finding_type="cve"
@@ -424,6 +430,49 @@ async def _execute_scan(state):
                 
             except Exception as e:
                 push("module_error", module="web_vulnerabilities", message=str(e))
+
+        # ── CVE↔finding correlation + AI-assisted analysis (Phase 6) ─────────
+        # Runs whenever CVE intelligence or any web findings exist. Correlation
+        # is token-overlap only and every link demands applicability
+        # verification; AI text is explanatory and always disclaimed.
+        web_findings = list(results.get("web_vulnerabilities", {}).get("findings", []))
+        web_findings += list(results.get("web", {}).get("findings", []))
+        if (results.get("cve") or web_findings) and state.status != "stopped":
+            push("module_start", module="ai_analysis")
+            try:
+                intel = results.get("cve") or {"records": [], "total_cves": 0}
+                if web_findings:
+                    linkage = correlate_findings(
+                        web_findings, intel, tech_result=results.get("tech"))
+                    intel["finding_linkage"] = linkage
+                    results["cve"] = intel
+                    push("progress", message=(
+                        f"[cve-intel] correlated CVE records onto "
+                        f"{linkage['linked_findings']} finding(s) "
+                        f"({linkage['links']} link(s)) — applicability must be verified"
+                    ))
+                    push("cve", data=intel)
+
+                scan_meta = {
+                    "target": req.target,
+                    "scan_type": req.scan_classification,
+                    "timestamp": datetime.now().isoformat(),
+                    "modules_run": [m for m in ("recon", "ports", "cve", "web", "tech")
+                                    if results.get(m)],
+                    "technologies": [t.get("name") for t in
+                                     (results.get("tech") or {}).get("technologies", [])],
+                }
+                ai_engine = AiAnalysisEngine()
+                ai_payload = ai_engine.generate(web_findings, intel, scan_meta)
+                results["ai_analysis"] = ai_payload
+                push("progress", message=(
+                    f"[ai] analysis generated ({ai_payload['generated_by']}); "
+                    f"prioritized {len(ai_payload['prioritized_findings'])} finding(s), "
+                    f"explained {len(ai_payload['cve_explanations'])} CVE record(s)"
+                ))
+                push("ai_analysis", data=ai_payload)
+            except Exception as e:
+                push("module_error", module="ai_analysis", message=str(e))
 
         if state.status != "stopped":
             name = (req.project_name or "").strip() or \

@@ -14,7 +14,7 @@ from enum import Enum
 import requests
 
 from scanner.web.scope_enforcer import ScopeEnforcer
-from scanner.web.surface_mapper import SurfaceMapper
+from scanner.web.surface_mapper import SurfaceMapper, Endpoint, Parameter
 from scanner.web.injection_tester import InjectionTester
 from scanner.web.xss_tester import XSSTester
 from scanner.web.auth_tester import AuthenticationTester
@@ -204,69 +204,94 @@ class WebVulnerabilityScanner:
         except Exception as e:
             logger.warning(f"Surface mapping failed: {e}")
     
+    def _endpoint_objects(self, limit: int = 10) -> list:
+        """Rebuild mapper Endpoint objects from the serialized surface map."""
+        objects = []
+        for d in self.discovered_endpoints[:limit]:
+            try:
+                params = []
+                for p in d.get("parameters", []) or []:
+                    if isinstance(p, dict):
+                        params.append(Parameter(name=str(p.get("name", "")),
+                                                param_type=str(p.get("type", "string")),
+                                                value=str(p.get("value", "")),
+                                                source=str(p.get("source", "url"))))
+                    elif isinstance(p, str):
+                        params.append(Parameter(name=p, param_type="string"))
+                objects.append(Endpoint(url=d.get("url", ""),
+                                        method=d.get("method", "GET"),
+                                        parameters=params))
+            except Exception as exc:
+                logger.debug(f"endpoint rebuild failed: {exc}")
+        return objects
+
     def _run_injection_tests(self):
         """Phase 2: SQL Injection, Command Injection, NoSQL, LDAP"""
         logger.info("Phase 2: Injection Testing")
-        
+
         try:
             tester = InjectionTester(timeout=self.config.request_timeout,
                                     rate_limit=self.config.rate_limit_delay)
-            
-            findings = []
-            
-            for endpoint in self.discovered_endpoints[:10]:  # Test first 10
-                # Check scope
-                if not self.scope_enforcer.is_url_in_scope(endpoint.get("url", "")):
-                    continue
-                
-                endpoint_findings = tester.test_endpoint_injection(
-                    url=endpoint.get("url", ""),
-                    parameters=endpoint.get("parameters", {}),
-                    depth=self.config.depth
-                )
-                findings.extend(endpoint_findings)
-                self.scan_stats["payloads_sent"] += len(endpoint_findings) * 3
-            
+
+            endpoints = [
+                e for e in self._endpoint_objects(limit=10)
+                if self.scope_enforcer.is_url_in_scope(e.url)
+            ]
+            result = asyncio.run(tester.run(endpoints))
+            findings = result.get("findings", [])
+            self.scan_stats["payloads_sent"] += max(
+                1, sum(len(e.parameters) for e in endpoints)) * 3
+
             if findings:
                 self.aggregator.collector.add_findings_batch(findings, "Injection Testing")
                 logger.info(f"Found {len(findings)} injection vulnerabilities")
-            
+
             self.scan_stats["phases_completed"].append("injection")
-        
+
         except Exception as e:
             logger.warning(f"Injection testing failed: {e}")
-    
+
     def _run_xss_tests(self):
         """Phase 3: Reflected, Stored, and DOM-based XSS"""
         logger.info("Phase 3: XSS Testing")
-        
+
         try:
             tester = XSSTester(timeout=self.config.request_timeout,
                               verify_ssl=self.config.verify_ssl)
-            
+
             findings = []
-            
             for endpoint in self.discovered_endpoints[:10]:
-                if not self.scope_enforcer.is_url_in_scope(endpoint.get("url", "")):
+                url = endpoint.get("url", "")
+                if not url or not self.scope_enforcer.is_url_in_scope(url):
                     continue
-                
+
+                parameters = {}
+                for p in endpoint.get("parameters", []) or []:
+                    if isinstance(p, dict):
+                        name = str(p.get("name", "")).strip()
+                        if name:
+                            parameters[name] = str(p.get("value") or "test")
+                    elif isinstance(p, str) and p.strip():
+                        parameters[p.strip()] = "test"
+                if not parameters:
+                    continue
+
                 endpoint_findings = tester.test_endpoint_xss(
-                    url=endpoint.get("url", ""),
+                    url=url,
                     method=endpoint.get("method", "GET"),
-                    parameters=endpoint.get("parameters", {}),
-                    depth=self.config.depth
+                    parameters=parameters,
+                    depth=self.config.depth,
                 )
                 findings.extend(endpoint_findings)
-            
+
             if findings:
                 self.aggregator.collector.add_findings_batch(findings, "XSS Testing")
                 logger.info(f"Found {len(findings)} XSS vulnerabilities")
-            
+
             self.scan_stats["phases_completed"].append("xss")
-        
+
         except Exception as e:
             logger.warning(f"XSS testing failed: {e}")
-    
     def _run_authentication_tests(self):
         """Phase 4: Authentication & Session Analysis"""
         logger.info("Phase 4: Authentication Testing")

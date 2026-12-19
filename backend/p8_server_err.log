@@ -1,0 +1,94 @@
+D:\PROJECTS\AI-VAPT-MERGED\backend\venv\Lib\site-packages\requests\__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.1) or chardet (7.7.0)/charset_normalizer (3.5.3) doesn't match a supported version!
+  warnings.warn(
+INFO:server.main:Mounted frontend static files from D:\PROJECTS\AI-VAPT-MERGED\frontend\dist
+INFO:     Started server process [25112]
+INFO:     Waiting for application startup.
+INFO:server.main:Starting VAPT Toolkit server...
+INFO:server.main:WSL Status: {'running_on_wsl': False, 'wsl_distro': None, 'nmap': {'available': False, 'path': None}, 'searchsploit': {'available': False, 'path': None}}
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:server.routes.projects:Dashboard: Starting to fetch stats...
+INFO:server.routes.projects:Dashboard: Returning stats with 5 recent projects
+INFO:server.routes.projects:Projects: Starting to fetch list...
+INFO:server.routes.projects:Projects: Returning 5 projects
+INFO:scanner.port_scanner:[PORT_SCANNER] run() called for target http://127.0.0.1:58628
+INFO:scanner.port_scanner:[PORT_SCANNER] Using Windows nmap
+INFO:scanner.port_scanner:[PORT_SCANNER] Creating nmap PortScanner
+ERROR:scanner.port_scanner:[PORT_SCANNER] Nmap initialization failed: 'nmap program was not found in path. PATH is : C:\\Program Files\\PowerShell\\7;C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\Windows\\System32\\OpenSSH\\;C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common;C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR;C:\\Program Files\\PowerShell\\7\\;C:\\Program Files\\nodejs\\;C:\\Program Files\\Git\\cmd;C:\\Program Files\\WSL\\;C:\\Users\\Harit\\AppData\\Local\\Programs\\Python\\Python313\\Scripts\\;C:\\Users\\Harit\\AppData\\Local\\Programs\\Python\\Python313\\;C:\\Users\\Harit\\AppData\\Local\\Programs\\Python\\Launcher\\;C:\\Users\\Harit\\AppData\\Local\\Microsoft\\WindowsApps;D:\\Microsoft VS Code\\bin;D:\\Kiro\\bin;C:\\Users\\Harit\\AppData\\Local\\Android\\Sdk\\platform-tools;C:\\Users\\Harit\\AppData\\Local\\Android\\Sdk\\platform-tools;C:\\Users\\Harit\\AppData\\Local\\Android\\Sdk\\platform-tools;D:\\Microsoft VS Code\\bin\\copilot-shim;C:\\Users\\Harit\\AppData\\Roaming\\npm;c:\\Users\\Harit\\.kiro\\extensions\\ms-python.debugpy-2026.6.0-win32-x64\\bundled\\scripts\\noConfigScripts'
+INFO:server.services.scan_service:[SERVER] Port scan completed for http://127.0.0.1:58628, found 0 ports
+INFO:server.services.scan_service:[SERVER] Pushing 'ports' event with 0 ports to frontend
+INFO:scanner.web.web_scanner_orchestrator:Starting web vulnerability scan on http://127.0.0.1:58628
+INFO:scanner.web.web_scanner_orchestrator:Phase 1: Surface Mapping & Endpoint Discovery
+INFO:scanner.web.web_scanner_orchestrator:Discovered 6 endpoints
+INFO:scanner.web.web_scanner_orchestrator:Phase 2: Injection Testing
+WARNING:scanner.web.web_scanner_orchestrator:Injection testing failed: 'InjectionTester' object has no attribute 'test_endpoint_injection'
+INFO:scanner.web.web_scanner_orchestrator:Phase 3: XSS Testing
+WARNING:scanner.web.web_scanner_orchestrator:XSS testing failed: 'list' object has no attribute 'items'
+INFO:scanner.web.web_scanner_orchestrator:Phase 7: File Upload Testing
+INFO:scanner.web.web_scanner_orchestrator:Phase 8: Misconfiguration Testing
+WARNING:scanner.web.file_misconfig_tester:Directory listing found: http://127.0.0.1:58628/
+INFO:scanner.web.evidence_collector:Finding collected: Missing Security Header @ http://127.0.0.1:58628
+INFO:scanner.web.evidence_collector:Finding collected: Directory Listing Enabled @ http://127.0.0.1:58628/
+INFO:scanner.web.web_scanner_orchestrator:Found 7 misconfiguration issues
+INFO:scanner.web.web_scanner_orchestrator:Phase 8b: XXE Testing
+INFO:scanner.web.evidence_collector:Finding collected: XML External Entity (XXE) @ http://127.0.0.1:58628/xml
+INFO:scanner.web.web_scanner_orchestrator:Found 1 XXE finding(s)
+INFO:scanner.web.web_scanner_orchestrator:Phase 12: Generating Final Report
+INFO:scanner.web.web_scanner_orchestrator:Scan Summary:
+INFO:scanner.web.web_scanner_orchestrator:  Total Findings: 3
+INFO:scanner.web.web_scanner_orchestrator:  High Confidence: 1
+INFO:scanner.web.web_scanner_orchestrator:  Phases Completed: 4/11
+INFO:scanner.web.web_scanner_orchestrator:Findings by Severity:
+INFO:scanner.web.web_scanner_orchestrator:  High: 1
+INFO:scanner.web.web_scanner_orchestrator:  Medium: 2
+INFO:scanner.web.web_scanner_orchestrator:Findings by Module:
+INFO:scanner.web.web_scanner_orchestrator:  Misconfiguration Testing: 2
+INFO:scanner.web.web_scanner_orchestrator:  XXE Testing: 1
+INFO:scanner.web.web_scanner_orchestrator:Scan completed in 0.4s
+INFO:scanner.port_scanner:[PORT_SCANNER] run() called for target http://127.0.0.1:58628
+INFO:scanner.port_scanner:[PORT_SCANNER] Using Windows nmap
+INFO:scanner.port_scanner:[PORT_SCANNER] Creating nmap PortScanner
+ERROR:scanner.port_scanner:[PORT_SCANNER] Nmap initialization failed: 'nmap program was not found in path. PATH is : C:\\Program Files\\PowerShell\\7;C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\Windows\\System32\\OpenSSH\\;C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common;C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR;C:\\Program Files\\PowerShell\\7\\;C:\\Program Files\\nodejs\\;C:\\Program Files\\Git\\cmd;C:\\Program Files\\WSL\\;C:\\Users\\Harit\\AppData\\Local\\Programs\\Python\\Python313\\Scripts\\;C:\\Users\\Harit\\AppData\\Local\\Programs\\Python\\Python313\\;C:\\Users\\Harit\\AppData\\Local\\Programs\\Python\\Launcher\\;C:\\Users\\Harit\\AppData\\Local\\Microsoft\\WindowsApps;D:\\Microsoft VS Code\\bin;D:\\Kiro\\bin;C:\\Users\\Harit\\AppData\\Local\\Android\\Sdk\\platform-tools;C:\\Users\\Harit\\AppData\\Local\\Android\\Sdk\\platform-tools;C:\\Users\\Harit\\AppData\\Local\\Android\\Sdk\\platform-tools;D:\\Microsoft VS Code\\bin\\copilot-shim;C:\\Users\\Harit\\AppData\\Roaming\\npm;c:\\Users\\Harit\\.kiro\\extensions\\ms-python.debugpy-2026.6.0-win32-x64\\bundled\\scripts\\noConfigScripts'
+INFO:server.services.scan_service:[SERVER] Port scan completed for http://127.0.0.1:58628, found 0 ports
+INFO:server.services.scan_service:[SERVER] Pushing 'ports' event with 0 ports to frontend
+INFO:scanner.web.web_scanner_orchestrator:Starting web vulnerability scan on http://127.0.0.1:58628
+INFO:scanner.web.web_scanner_orchestrator:Phase 1: Surface Mapping & Endpoint Discovery
+INFO:scanner.web.web_scanner_orchestrator:Discovered 6 endpoints
+INFO:scanner.web.web_scanner_orchestrator:Phase 8: Misconfiguration Testing
+WARNING:scanner.web.file_misconfig_tester:Directory listing found: http://127.0.0.1:58628/
+INFO:scanner.web.evidence_collector:Finding collected: Missing Security Header @ http://127.0.0.1:58628
+INFO:scanner.web.evidence_collector:Finding collected: Directory Listing Enabled @ http://127.0.0.1:58628/
+INFO:scanner.web.web_scanner_orchestrator:Found 7 misconfiguration issues
+INFO:scanner.web.web_scanner_orchestrator:Phase 8b: XXE Testing
+INFO:scanner.web.evidence_collector:Finding collected: XML External Entity (XXE) @ http://127.0.0.1:58628/xml
+INFO:scanner.web.web_scanner_orchestrator:Found 1 XXE finding(s)
+INFO:scanner.web.web_scanner_orchestrator:Phase 12: Generating Final Report
+INFO:scanner.web.web_scanner_orchestrator:Scan Summary:
+INFO:scanner.web.web_scanner_orchestrator:  Total Findings: 3
+INFO:scanner.web.web_scanner_orchestrator:  High Confidence: 1
+INFO:scanner.web.web_scanner_orchestrator:  Phases Completed: 3/11
+INFO:scanner.web.web_scanner_orchestrator:Findings by Severity:
+INFO:scanner.web.web_scanner_orchestrator:  High: 1
+INFO:scanner.web.web_scanner_orchestrator:  Medium: 2
+INFO:scanner.web.web_scanner_orchestrator:Findings by Module:
+INFO:scanner.web.web_scanner_orchestrator:  Misconfiguration Testing: 2
+INFO:scanner.web.web_scanner_orchestrator:  XXE Testing: 1
+INFO:scanner.web.web_scanner_orchestrator:Scan completed in 0.4s
+D:\PROJECTS\AI-VAPT-MERGED\backend\scanner\recon.py:370: RuntimeWarning: Wordlist not found (preset='subdomains-top5000.txt', path=None). Using built-in fallback. Run: python -c "from scanner.recon import download_wordlists; import asyncio; asyncio.run(download_wordlists())"
+  words = load_wordlist(self.wordlist_preset, self.custom_wordlist_path)
+INFO:scanner.port_scanner:[PORT_SCANNER] run() called for target 127.0.0.1
+INFO:scanner.port_scanner:[PORT_SCANNER] Using Windows nmap
+INFO:scanner.port_scanner:[PORT_SCANNER] Creating nmap PortScanner
+ERROR:scanner.port_scanner:[PORT_SCANNER] Nmap initialization failed: 'nmap program was not found in path. PATH is : C:\\Program Files\\PowerShell\\7;C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\Windows\\System32\\OpenSSH\\;C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common;C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR;C:\\Program Files\\PowerShell\\7\\;C:\\Program Files\\nodejs\\;C:\\Program Files\\Git\\cmd;C:\\Program Files\\WSL\\;C:\\Users\\Harit\\AppData\\Local\\Programs\\Python\\Python313\\Scripts\\;C:\\Users\\Harit\\AppData\\Local\\Programs\\Python\\Python313\\;C:\\Users\\Harit\\AppData\\Local\\Programs\\Python\\Launcher\\;C:\\Users\\Harit\\AppData\\Local\\Microsoft\\WindowsApps;D:\\Microsoft VS Code\\bin;D:\\Kiro\\bin;C:\\Users\\Harit\\AppData\\Local\\Android\\Sdk\\platform-tools;C:\\Users\\Harit\\AppData\\Local\\Android\\Sdk\\platform-tools;C:\\Users\\Harit\\AppData\\Local\\Android\\Sdk\\platform-tools;D:\\Microsoft VS Code\\bin\\copilot-shim;C:\\Users\\Harit\\AppData\\Roaming\\npm;c:\\Users\\Harit\\.kiro\\extensions\\ms-python.debugpy-2026.6.0-win32-x64\\bundled\\scripts\\noConfigScripts'
+INFO:server.services.scan_service:[SERVER] Port scan completed for 127.0.0.1, found 3 ports
+INFO:server.services.scan_service:[SERVER] Pushing 'ports' event with 3 ports to frontend
+ERROR:server.services.scan_service:Scan execution error for not a target!!!: Authorization denied: Invalid target: Invalid target: not a target!!!. Must be: IP address, domain name, or HTTP(S) URL
+Traceback (most recent call last):
+  File "D:\PROJECTS\AI-VAPT-MERGED\backend\server\services\scan_service.py", line 133, in _execute_scan
+    raise ValueError(error_msg)
+ValueError: Authorization denied: Invalid target: Invalid target: not a target!!!. Must be: IP address, domain name, or HTTP(S) URL
+ERROR:server.services.scan_service:Scan execution error for 203.0.113.10: Authorization denied: Active scanning of public target '203.0.113.10' is denied by default. Authorize it by passing an explicit scope list for the scan, or by listing it in the AUTHORIZED_SCOPE environment variable.
+Traceback (most recent call last):
+  File "D:\PROJECTS\AI-VAPT-MERGED\backend\server\services\scan_service.py", line 133, in _execute_scan
+    raise ValueError(error_msg)
+ValueError: Authorization denied: Active scanning of public target '203.0.113.10' is denied by default. Authorize it by passing an explicit scope list for the scan, or by listing it in the AUTHORIZED_SCOPE environment variable.

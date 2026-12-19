@@ -1,0 +1,105 @@
+D:\PROJECTS\AI-VAPT-MERGED\backend\venv\Lib\site-packages\requests\__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.1) or chardet (7.7.0)/charset_normalizer (3.5.3) doesn't match a supported version!
+  warnings.warn(
+
+==============================================================================
+[1] BACKEND STARTUP / HEALTH
+==============================================================================
+  /api/health -> 200 status=ok db_ok=None nmap_available=None
+
+==============================================================================
+[2] FRONTEND STARTUP (served by backend)
+==============================================================================
+  index -> 200; js -> 200; css -> 200
+
+==============================================================================
+[3] API CONNECTIVITY
+==============================================================================
+  dashboard totals={"projects": 5, "ports": 3, "cves": 9, "subdomains": 0, "web": 0, "web_vulns": 12, "technologies": 1}
+  severity={"CRITICAL": 3, "HIGH": 6, "MEDIUM": 12, "LOW": 0, "NONE": 0} module_usage={"recon": 0, "ports": 5, "cve": 4, "web": 0, "web_vulnerabilities": 4, "tech": 1}
+  projects listed=5
+
+==============================================================================
+[4]/[7] WEB VULNERABILITY ASSESSMENT + DB PERSISTENCE/HISTORY
+==============================================================================
+  [web full suite] status=done events=19 kinds={'start': 1, 'progress': 10, 'module_start': 3, 'ports': 1, 'web_vulnerabilities': 1, 'cve': 1, 'ai_analysis': 1, 'done': 1}
+  [web mini rescan] status=done events=19 kinds={'start': 1, 'progress': 10, 'module_start': 3, 'ports': 1, 'web_vulnerabilities': 1, 'cve': 1, 'ai_analysis': 1, 'done': 1}
+  full-suite findings=3 status={"confirmed": 3, "suspected": 0}
+  full-suite finding names: ['Directory Listing Enabled', 'Missing Security Header', 'XML External Entity (XXE)']
+  orchestrator SQLi/XSS phases executed (scope fix verified): False
+  persisted project scans=2 (history entries=2)
+  history[0] web findings preserved: 3
+
+==============================================================================
+[5] RECONNAISSANCE ΓÇö passive example.com
+==============================================================================
+  [passive recon] status=done events=20 kinds={'start': 1, 'module_start': 4, 'progress': 10, 'recon': 1, 'tech': 1, 'cve': 1, 'ai_analysis': 1, 'done': 1}
+  subdomains=1 passive_candidates=7
+  root NS=['elliott.ns.cloudflare.com', 'hera.ns.cloudflare.com']
+  WHOIS registrar=RESERVED-Internet Assigned Numbers Authority registered=1995-08-14T04:00:00Z
+  passive scan emitted intrusive module events: none (correct)
+
+==============================================================================
+[6] PORT SCANNING ΓÇö 127.0.0.1
+==============================================================================
+  [ports + cve] status=done events=21 kinds={'start': 1, 'progress': 11, 'module_start': 4, 'ports': 1, 'tech': 1, 'cve': 1, 'ai_analysis': 1, 'done': 1}
+  engine=python-connect-fallback open_ports=3
+    135/TCP msrpc product=-
+    445/TCP microsoft-ds product=-
+    8000/TCP http-alt product=uvicorn
+
+==============================================================================
+[8] CVE INTEGRATION ΓÇö stored records
+==============================================================================
+  total_records=9 sources=['NVD', 'CIRCL', 'GitHub Advisory']
+    CVE-2002-1873 sev=Medium cvss={'score': 5.0, 'vector': None, 'source': 'provider:nvd'} cwe=-
+    CVE-2013-4688 sev=High cvss={'score': 7.8, 'vector': None, 'source': 'provider:nvd'} cwe=-
+    CVE-2026-81412 sev=Medium cvss={'score': 6.5, 'vector': None, 'source': 'provider:nvd'} cwe=-
+    CVE-2026-128977 sev=High cvss={'score': 7.8, 'vector': None, 'source': 'provider:github'} cwe=-
+  finding linkage: {"linked_findings": null, "links": null}
+
+==============================================================================
+[9] AI ANALYSIS ΓÇö stored payloads
+==============================================================================
+  lab project: engine=rule-based-analysis-engine prioritized=3 cve_explainers=0
+  ports project: engine=rule-based-analysis-engine cve_explainers=9 remote={"used": false, "note": "remote AI disabled \u2014 deterministic analysis only"}
+  lab executive summary (first lines):
+    Executive summary for http://127.0.0.1:58628 (scan type: active, generated 2026-12-19T07:32:04.294959+00:00):
+    - Web scanning recorded 3 finding(s): 3 confirmed and 0 suspected (High:1, Medium:2).
+    - Highest-priority items: XML External Entity (XXE) (High), Missing Security Header (Medium), Directory Listing Enabled (Medium).
+    - CVE intelligence correlated 0 advisory record(s); each requires applicability verification against the deployed versions.
+
+==============================================================================
+[10] REPORTING ΓÇö exports + executive
+==============================================================================
+  export json      -> 200 ctype=application/json bytes=4317
+  export csv       -> 200 ctype=text/csv; charset=utf-8 bytes=1584
+  export html      -> 200 ctype=text/html; charset=utf-8 bytes=10081
+  export markdown  -> 200 ctype=text/markdown; charset=utf-8 bytes=2480
+  export xlsx      -> 200 ctype=application/vnd.openxmlformats-offic bytes=9229
+  export sarif     -> 200 ctype=application/json bytes=21466
+  exec data  -> 200 ctype=application/json bytes=3672
+  exec html  -> 200 ctype=text/html; charset=utf-8 bytes=10653
+  exec pdf   -> 200 ctype=application/pdf bytes=2687
+  exec metrics: total=3 confirmed=3 suspected=0 cves=0 ai_engine=rule-based-analysis-engine
+  exec risk: score=58 level=High
+
+==============================================================================
+[11] ERROR HANDLING
+==============================================================================
+  [invalid target] status=error events=3 kinds={'start': 1, 'module_error': 1, 'error': 1}
+  invalid target -> final=error auth_module_error=True
+  stop finished scan -> 200 body={'ok': True}
+  missing resources -> scan=404 export=404 project=404
+
+==============================================================================
+[12] AUTHORIZATION & SCOPE ENFORCEMENT
+==============================================================================
+  validate public active -> valid=False authorized=False
+  [unauthorized public active] status=error events=3 kinds={'start': 1, 'module_error': 1, 'error': 1}
+  unauthorized scan final=error auth_denied_event=True
+  validate passive public -> valid=True note=Passive scan ΓÇö authorization gate not applied (OSINT/DNS only).
+  validate scoped domain -> valid=True authorized=True
+
+==============================================================================
+PHASE 8 EVIDENCE COMPLETE
+==============================================================================

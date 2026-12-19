@@ -84,11 +84,9 @@ _BIG_TARGETS = [
 ]
 
 # --- Health Check Endpoints ---
-
-@router.get("/health")
-async def health():
-    return {"status": "ok"}
-
+# NOTE: the authoritative health endpoint lives in server/routes/health.py
+# (/api/health) and reports database + tool status; no stub route is defined
+# here so it cannot shadow the full payload.
 
 @router.get("/system/tools")
 async def system_tools():

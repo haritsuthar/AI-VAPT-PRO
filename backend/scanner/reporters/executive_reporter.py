@@ -45,24 +45,66 @@ class ExecutiveReporter:
         return risk_score
 
     def _get_all_findings(self) -> List[Dict[str, Any]]:
-        """Extract all findings from scan result (web vulnerabilities, CVEs, etc)."""
-        findings = []
+        """Extract normalized findings from standardized Phase 5/6 payloads,
+        with legacy correlation shapes as fallback."""
+        findings: List[Dict[str, Any]] = []
 
-        # Web vulnerabilities
-        web_vulns = self.scan_result.get("web_vulnerabilities", {})
-        if isinstance(web_vulns, dict):
-            findings.extend(web_vulns.get("findings", []))
+        # Web findings (standardized) — both engines
+        for key in ("web_vulnerabilities", "web"):
+            block = self.scan_result.get(key, {})
+            if isinstance(block, dict):
+                for f in block.get("findings", []):
+                    remediation = f.get("remediation", "")
+                    if isinstance(remediation, list):
+                        remediation = "; ".join(remediation)
+                    cvss = f.get("cvss") or {}
+                    findings.append({
+                        "type": f.get("name", "Web Vulnerability"),
+                        "title": f.get("name", f.get("title", "Unknown Vulnerability")),
+                        "severity": f.get("severity", "Low"),
+                        "status": f.get("status", "suspected"),
+                        "description": f.get("description", ""),
+                        "evidence": f.get("evidence", ""),
+                        "url": f.get("endpoint") or f.get("url", ""),
+                        "cvss_score": cvss.get("score") or 0,
+                        "cvss_source": cvss.get("source", "none"),
+                        "cwe_id": f.get("cwe_id", ""),
+                        "owasp_category": f.get("owasp_category", "A05"),
+                        "cve_ids": list(f.get("cve_ids", [])),
+                        "remediation": remediation,
+                    })
 
-        # CVE findings
-        cve_data = self.scan_result.get("cve", {})
-        for corr in cve_data.get("correlations", []):
+        # CVE intelligence (standardized records)
+        cve_block = self.scan_result.get("cve", {}) or {}
+        for rec in cve_block.get("records", []):
+            cvss = rec.get("cvss") or {}
+            findings.append({
+                "type": "CVE",
+                "title": rec.get("cve_id", "Unknown"),
+                "severity": rec.get("severity", "Medium"),
+                "status": "advisory-correlation",
+                "description": rec.get("description", ""),
+                "evidence": rec.get("evidence", ""),
+                "url": (rec.get("affected") or {}).get("basis", ""),
+                "cvss_score": cvss.get("score") or 0,
+                "cvss_source": cvss.get("source", "none"),
+                "cwe_id": rec.get("cwe_id", ""),
+                "owasp_category": "A06:2021 - Vulnerable and Outdated Components",
+                "cve_ids": [rec.get("cve_id", "")],
+                "remediation": "; ".join(rec.get("remediation", []) or []),
+            })
+
+        # Legacy CVE correlations (pre-standardization projects)
+        for corr in cve_block.get("correlations", []):
             for cve in corr.get("cves", []):
+                cid = cve.get("cve_id") or cve.get("id", "Unknown")
+                if any(f["title"] == cid for f in findings):
+                    continue
                 findings.append({
-                    "type": "CVE",
-                    "title": cve.get("id", "Unknown"),
+                    "type": "CVE", "title": cid,
                     "severity": cve.get("severity", "Medium"),
                     "description": cve.get("description", ""),
-                    "cvss_score": cve.get("cvss_score", 0),
+                    "cvss_score": cve.get("cvss_score", cve.get("score", 0)) or 0,
                 })
 
         return findings
@@ -159,14 +201,25 @@ class ExecutiveReporter:
         """Generate key security metrics."""
         findings = self._get_all_findings()
         severity_count = {"Critical": 0, "High": 0, "Medium": 0, "Low": 0}
+        confirmed = suspected = 0
+        cve_linked = 0
 
         for finding in findings:
             severity = finding.get("severity", "Low")
             if severity in severity_count:
                 severity_count[severity] += 1
+            status = str(finding.get("status", ""))
+            if status == "confirmed":
+                confirmed += 1
+            elif status == "suspected":
+                suspected += 1
+            if finding.get("type") != "CVE" and finding.get("cve_ids"):
+                cve_linked += 1
 
         ports_data = self.scan_result.get("ports", {})
         cve_data = self.scan_result.get("cve", {})
+        tech_data = self.scan_result.get("tech", {})
+        ai_data = self.scan_result.get("ai_analysis", {})
 
         return {
             "total_findings": len(findings),
@@ -174,8 +227,14 @@ class ExecutiveReporter:
             "high_count": severity_count["High"],
             "medium_count": severity_count["Medium"],
             "low_count": severity_count["Low"],
+            "confirmed_findings": confirmed,
+            "suspected_findings": suspected,
+            "cve_linked_findings": cve_linked,
             "open_ports": len(ports_data.get("open_ports", [])),
             "total_cves": cve_data.get("total_cves", 0),
+            "technologies_detected": len(tech_data.get("technologies", [])) if isinstance(tech_data, dict) else 0,
+            "ai_analysis_engine": ai_data.get("generated_by", "") if isinstance(ai_data, dict) else "",
+            "ai_executive_summary": ai_data.get("executive_summary", "") if isinstance(ai_data, dict) else "",
         }
 
     def generate_html(self) -> str:

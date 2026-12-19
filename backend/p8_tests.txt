@@ -1,0 +1,66 @@
+============================= test session starts =============================
+collecting ... collected 16 items
+
+tests\test_phase8_reporting_db.py::TestExportFormats::test_findings_extracted_with_standard_fields PASSED [  6%]
+tests\test_phase8_reporting_db.py::TestExportFormats::test_json_export_includes_metadata_and_status FAILED [ 12%]
+tests\test_phase8_reporting_db.py::TestExportFormats::test_csv_export_columns_and_rows FAILED [ 18%]
+tests\test_phase8_reporting_db.py::TestExportFormats::test_html_and_markdown_exports PASSED [ 25%]
+tests\test_phase8_reporting_db.py::TestExportFormats::test_sarif_export_is_valid_sarif FAILED [ 31%]
+tests\test_phase8_reporting_db.py::TestExportFormats::test_xlsx_export_returns_workbook_bytes PASSED [ 37%]
+tests\test_phase8_reporting_db.py::TestExportFormats::test_export_dispatch_and_filters PASSED [ 43%]
+tests\test_phase8_reporting_db.py::TestExecutiveReporter::test_summary_data_from_standardized_results FAILED [ 50%]
+tests\test_phase8_reporting_db.py::TestExecutiveReporter::test_html_and_pdf_generation PASSED [ 56%]
+tests\test_phase8_reporting_db.py::TestScopeEnforcerMatching::test_sync_method_exists_and_matches_netloc_scope PASSED [ 62%]
+tests\test_phase8_reporting_db.py::TestScopeEnforcerMatching::test_host_only_scope_matches_any_port PASSED [ 68%]
+tests\test_phase8_reporting_db.py::TestScopeEnforcerMatching::test_domain_scope_matches_subdomains PASSED [ 75%]
+tests\test_phase8_reporting_db.py::TestScopeEnforcerMatching::test_wildcard_scope PASSED [ 81%]
+tests\test_phase8_reporting_db.py::TestScopeEnforcerMatching::test_cidr_scope PASSED [ 87%]
+tests\test_phase8_reporting_db.py::TestScopeEnforcerMatching::test_out_of_scope_denied PASSED [ 93%]
+tests\test_phase8_reporting_db.py::TestDatabasePersistence::test_save_summary_history_and_dashboard_stats FAILED [100%]
+
+================================== FAILURES ===================================
+_______ TestExportFormats.test_json_export_includes_metadata_and_status _______
+tests\test_phase8_reporting_db.py:132: in test_json_export_includes_metadata_and_status
+    assert payload["summary"]["by_severity"]["high"] == 3  # 2 web + severity-sum counts
+E   assert 2 == 3
+_____________ TestExportFormats.test_csv_export_columns_and_rows ______________
+tests\test_phase8_reporting_db.py:140: in test_csv_export_columns_and_rows
+    assert col in header
+E   AssertionError: assert 'Status' in '# Total Findings: 5'
+_____________ TestExportFormats.test_sarif_export_is_valid_sarif ______________
+tests\test_phase8_reporting_db.py:156: in test_sarif_export_is_valid_sarif
+    assert runs and runs[0]["tool"]["rules"]
+E   KeyError: 'rules'
+______ TestExecutiveReporter.test_summary_data_from_standardized_results ______
+tests\test_phase8_reporting_db.py:188: in test_summary_data_from_standardized_results
+    assert metrics["high_count"] == 3
+E   assert 2 == 3
+____ TestDatabasePersistence.test_save_summary_history_and_dashboard_stats ____
+tests\test_phase8_reporting_db.py:287: in test_save_summary_history_and_dashboard_stats
+    assert stats["severity"]["HIGH"] == 3  # web findings across stored scans (latest)
+E   assert 2 == 3
+============================== warnings summary ===============================
+venv\Lib\site-packages\reportlab\lib\rl_safe_eval.py:12
+  D:\PROJECTS\AI-VAPT-MERGED\backend\venv\Lib\site-packages\reportlab\lib\rl_safe_eval.py:12: DeprecationWarning: ast.NameConstant is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    haveNameConstant = hasattr(ast,'NameConstant')
+
+test_phase8_reporting_db.py::TestExportFormats::test_sarif_export_is_valid_sarif
+  D:\PROJECTS\AI-VAPT-MERGED\backend\scanner\reporters\sarif_reporter.py:412: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "startTimeUtc": datetime.utcnow().isoformat() + "Z",
+
+test_phase8_reporting_db.py::TestExportFormats::test_sarif_export_is_valid_sarif
+  D:\PROJECTS\AI-VAPT-MERGED\backend\scanner\reporters\sarif_reporter.py:413: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "endTimeUtc": datetime.utcnow().isoformat() + "Z",
+
+test_phase8_reporting_db.py::TestExportFormats::test_sarif_export_is_valid_sarif
+  D:\PROJECTS\AI-VAPT-MERGED\backend\scanner\reporters\sarif_reporter.py:81: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "generatedAt": datetime.utcnow().isoformat() + "Z",
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests\test_phase8_reporting_db.py::TestExportFormats::test_json_export_includes_metadata_and_status
+FAILED tests\test_phase8_reporting_db.py::TestExportFormats::test_csv_export_columns_and_rows
+FAILED tests\test_phase8_reporting_db.py::TestExportFormats::test_sarif_export_is_valid_sarif
+FAILED tests\test_phase8_reporting_db.py::TestExecutiveReporter::test_summary_data_from_standardized_results
+FAILED tests\test_phase8_reporting_db.py::TestDatabasePersistence::test_save_summary_history_and_dashboard_stats
+================== 5 failed, 11 passed, 4 warnings in 1.00s ===================
