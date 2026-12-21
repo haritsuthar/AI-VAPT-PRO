@@ -1,32 +1,30 @@
+
+
 # 🛡️ AI-VAPT PRO
 
 ### AI-Powered Vulnerability Assessment & Penetration Testing Platform
 
-\<p align="center">
-&#x20; \<img src="assets/ai-vapt-pro-logo.svg" alt="AI-VAPT PRO Logo" width="180"/>
-\</p>
+<p align="center">
+  <strong>Discover. Analyze. Secure.</strong>
+</p>
 
-\<p align="center">
-&#x20; \<strong>Discover. Analyze. Secure.\</strong>
-\</p>
+<p align="center">
+  An intelligent security assessment platform combining automated reconnaissance, vulnerability scanning, CVE intelligence, and AI-assisted security analysis.
+</p>
 
-\<p align="center">
-&#x20; An intelligent security assessment platform combining automated reconnaissance, vulnerability scanning, CVE intelligence, and AI-assisted security analysis.
-\</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/React-Frontend-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React">
+  <img src="https://img.shields.io/badge/TypeScript-Frontend-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
+</p>
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge\&logo=python\&logoColor=white)" alt="Python"/>
-&#x20; \<img src="[https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge\&logo=fastapi\&logoColor=white)" alt="FastAPI"/>
-&#x20; \<img src="[https://img.shields.io/badge/React-Frontend-61DAFB?style=for-the-badge&logo=react&logoColor=black](https://img.shields.io/badge/React-Frontend-61DAFB?style=for-the-badge\&logo=react\&logoColor=black)" alt="React"/>
-&#x20; \<img src="[https://img.shields.io/badge/TypeScript-Frontend-3178C6?style=for-the-badge&logo=typescript&logoColor=white](https://img.shields.io/badge/TypeScript-Frontend-3178C6?style=for-the-badge\&logo=typescript\&logoColor=white)" alt="TypeScript"/>
-\</p>
-
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/VAPT-Automation-00BFFF?style=flat-square](https://img.shields.io/badge/VAPT-Automation-00BFFF?style=flat-square)" alt="VAPT"/>
-&#x20; \<img src="[https://img.shields.io/badge/CVE-Intelligence-FF6B6B?style=flat-square](https://img.shields.io/badge/CVE-Intelligence-FF6B6B?style=flat-square)" alt="CVE Intelligence"/>
-&#x20; \<img src="[https://img.shields.io/badge/AI-Security%20Analysis-8A63D2?style=flat-square](https://img.shields.io/badge/AI-Security%20Analysis-8A63D2?style=flat-square)" alt="AI Analysis"/>
-&#x20; \<img src="[https://img.shields.io/badge/Reports-Multi--Format-20A464?style=flat-square](https://img.shields.io/badge/Reports-Multi--Format-20A464?style=flat-square)" alt="Reports"/>
-\</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/VAPT-Automation-00BFFF?style=flat-square" alt="VAPT">
+  <img src="https://img.shields.io/badge/CVE-Intelligence-FF6B6B?style=flat-square" alt="CVE Intelligence">
+  <img src="https://img.shields.io/badge/AI-Security%20Analysis-8A63D2?style=flat-square" alt="AI Analysis">
+  <img src="https://img.shields.io/badge/Reports-Multi--Format-20A464?style=flat-square" alt="Reports">
+</p>
 
 ---
 
@@ -44,6 +42,7 @@
 - [Reporting System](#-reporting-system)
 - [Configuration](#-configuration)
 - [Testing](#-testing)
+- [Future Scope](#-project-goals--future-scope)
 - [Responsible Usage](#-responsible-usage)
 
 ---
@@ -52,7 +51,7 @@
 
 **AI-VAPT PRO** is a professional Vulnerability Assessment and Penetration Testing (VAPT) platform designed to automate security assessment workflows and simplify vulnerability identification, analysis, and reporting.
 
-The platform combines a modern React and TypeScript frontend with a Python and FastAPI backend, integrating real security scanning capabilities, vulnerability intelligence sources, and an AI-assisted analysis engine.
+The platform combines a modern React and TypeScript frontend with a Python and FastAPI backend, integrating security scanning capabilities, vulnerability intelligence sources, and an AI-assisted analysis engine.
 
 It provides a centralized environment for performing reconnaissance, identifying exposed services, detecting web application vulnerabilities, correlating CVEs, prioritizing security findings, and generating comprehensive security reports.
 
@@ -71,18 +70,18 @@ It provides a centralized environment for performing reconnaissance, identifying
 
 ## ✨ Key Features
 
-| Feature                       | Description                                                         |
-| ----------------------------- | ------------------------------------------------------------------- |
-| 🔍 Automated Reconnaissance   | Subdomain enumeration, DNS discovery and WHOIS/RDAP lookup.         |
-| 🌐 Network Scanning           | Port discovery, service detection and optional Nmap integration.    |
-| 🛡️ Web Vulnerability Testing | Automated testing across 13 web security modules.                   |
-| 🧠 AI Security Analysis       | Rule-based vulnerability analysis and prioritization.               |
-| 📡 CVE Intelligence           | Integration with NVD, CIRCL, GitHub Advisories and SearchSploit.    |
-| ⚙️ Technology Fingerprinting  | Identifies technologies through HTTP response analysis.             |
-| 📊 Security Dashboard         | Centralized scan and vulnerability information.                     |
-| 📄 Report Generation          | Export findings in multiple professional formats.                   |
-| 🔐 Authorization Control      | Deny-by-default protection for active scans against public targets. |
-| 💾 Scan Persistence           | SQLite-based storage for projects, scans and assessment history.    |
+| Feature | Description |
+|---|---|
+| 🔍 Automated Reconnaissance | Subdomain enumeration, DNS discovery and WHOIS/RDAP lookup. |
+| 🌐 Network Scanning | Port discovery, service detection and optional Nmap integration. |
+| 🛡️ Web Vulnerability Testing | Automated testing across 13 web security modules. |
+| 🧠 AI Security Analysis | Rule-based vulnerability analysis and prioritization. |
+| 📡 CVE Intelligence | Integration with NVD, CIRCL, GitHub Advisories and SearchSploit. |
+| ⚙️ Technology Fingerprinting | Identifies technologies through HTTP response analysis. |
+| 📊 Security Dashboard | Centralized scan and vulnerability information. |
+| 📄 Report Generation | Export findings in multiple professional formats. |
+| 🔐 Authorization Control | Deny-by-default protection for active scans against public targets. |
+| 💾 Scan Persistence | SQLite-based storage for projects, scans and assessment history. |
 
 ---
 
@@ -286,9 +285,6 @@ AI-VAPT-MERGED/
 ├── vapt-toolkit-master/
 │   └── Original reference project
 │
-├── assets/
-│   └── ai-vapt-pro-logo.svg
-│
 └── README.md
 ```
 
@@ -298,13 +294,13 @@ AI-VAPT-MERGED/
 
 ### Prerequisites
 
-| Requirement      | Version                 |
-| ---------------- | ----------------------- |
-| Python           | 3.11+                   |
-| Node.js          | 18+                     |
-| npm              | 9+                      |
+| Requirement | Version |
+|---|---|
+| Python | 3.11+ |
+| Node.js | 18+ |
+| npm | 9+ |
 | Operating System | Windows / Linux / macOS |
-| Nmap             | Optional                |
+| Nmap | Optional |
 
 ### 1. Clone the Repository
 
@@ -377,12 +373,12 @@ http://localhost:8000
 
 ## 🌐 Application URLs
 
-| URL                                | Purpose                       |
-| ---------------------------------- | ----------------------------- |
-| `http://localhost:8000`            | Production application        |
-| `http://localhost:5173`            | Frontend development server   |
-| `http://localhost:8000/api/health` | Backend health check          |
-| `http://localhost:8000/docs`       | Interactive API documentation |
+| URL | Purpose |
+|---|---|
+| `http://localhost:8000` | Production application |
+| `http://localhost:5173` | Frontend development server |
+| `http://localhost:8000/api/health` | Backend health check |
+| `http://localhost:8000/docs` | Interactive API documentation |
 
 ---
 
@@ -427,16 +423,16 @@ Setting `*` disables the public-target authorization gate and should only be use
 
 AI-VAPT PRO supports multiple report formats for technical assessment and security analysis.
 
-| Report Format  | Endpoint                                 | Description                         |
-| -------------- | ---------------------------------------- | ----------------------------------- |
-| JSON           | `/api/exports/scan/{id}?format=json`     | Complete scan data and AI analysis  |
-| CSV            | `/api/exports/scan/{id}?format=csv`      | Structured vulnerability findings   |
-| HTML           | `/api/exports/scan/{id}?format=html`     | Styled vulnerability report         |
-| Markdown       | `/api/exports/scan/{id}?format=markdown` | Markdown security report            |
-| Excel          | `/api/exports/scan/{id}?format=xlsx`     | Multi-sheet assessment workbook     |
-| SARIF          | `/api/exports/scan/{id}?format=sarif`    | GitHub Actions security integration |
-| Executive HTML | `/api/reports/executive/{id}/html`       | Executive security summary          |
-| Executive PDF  | `/api/reports/executive/{id}/pdf`        | Print-ready executive report        |
+| Report Format | Endpoint | Description |
+|---|---|---|
+| JSON | `/api/exports/scan/{id}?format=json` | Complete scan data and AI analysis |
+| CSV | `/api/exports/scan/{id}?format=csv` | Structured vulnerability findings |
+| HTML | `/api/exports/scan/{id}?format=html` | Styled vulnerability report |
+| Markdown | `/api/exports/scan/{id}?format=markdown` | Markdown security report |
+| Excel | `/api/exports/scan/{id}?format=xlsx` | Multi-sheet assessment workbook |
+| SARIF | `/api/exports/scan/{id}?format=sarif` | GitHub Actions security integration |
+| Executive HTML | `/api/reports/executive/{id}/html` | Executive security summary |
+| Executive PDF | `/api/reports/executive/{id}/pdf` | Print-ready executive report |
 
 ---
 
@@ -526,8 +522,15 @@ The developer does not encourage or support unauthorized access, exploitation, o
 
 ---
 
-\<p align="center">   \<strong>🛡️ AI-VAPT PRO\</strong> \</p>
+<p align="center">
+  <strong>🛡️ AI-VAPT PRO</strong>
+</p>
 
-\<p align="center">   \<i>Discover. Analyze. Secure.\</i> \</p>
+<p align="center">
+  <em>Discover. Analyze. Secure.</em>
+</p>
 
-\<p align="center">   Built for cybersecurity research, security assessment and intelligent vulnerability analysis. \</p>
+<p align="center">
+  Built for cybersecurity research, security assessment and intelligent vulnerability analysis.
+</p>
+
