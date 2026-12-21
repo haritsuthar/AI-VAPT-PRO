@@ -1,0 +1,53 @@
+[AI-VAPT PRO] Starting backend on http://0.0.0.0:8000
+[AI-VAPT PRO] API docs: http://localhost:8000/docs
+[AI-VAPT PRO] Health:   http://localhost:8000/api/health
+INFO:     127.0.0.1:57367 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53216 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53225 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53228 - "GET /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53229 - "GET /api/projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53230 - "POST /api/scan/validate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53235 - "POST /api/scan/validate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53236 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53238 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53244 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53248 - "GET /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53249 - "GET /api/projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54906 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54922 - "GET /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54926 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54937 - "POST /api/scan/validate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54949 - "POST /api/scan/validate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64066 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64066 - "GET /assets/index-DNP7XnwH.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53554 - "GET /assets/index-aqcAVSmn.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53554 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64066 - "GET /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50663 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56588 - "POST /api/scan/validate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56592 - "POST /api/scan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56630 - "GET /api/scan/d27e5725-963b-4859-94ba-a010bc60d653/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56644 - "GET /api/scan/d27e5725-963b-4859-94ba-a010bc60d653/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56661 - "GET /api/scan/d27e5725-963b-4859-94ba-a010bc60d653/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49681 - "GET /api/scan/d27e5725-963b-4859-94ba-a010bc60d653/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49698 - "GET /api/scan/d27e5725-963b-4859-94ba-a010bc60d653/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55968 - "GET /api/scan/d27e5725-963b-4859-94ba-a010bc60d653/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55986 - "GET /api/scan/d27e5725-963b-4859-94ba-a010bc60d653/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56049 - "GET /api/scan/d27e5725-963b-4859-94ba-a010bc60d653/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56088 - "GET /api/scan/d27e5725-963b-4859-94ba-a010bc60d653/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56090 - "GET /api/scan/d27e5725-963b-4859-94ba-a010bc60d653/stream HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56093 - "GET /api/exports/scan/aea944c3-8a78-4f7f-a1d2-eb1b55d196c5?format=json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56095 - "GET /api/exports/scan/aea944c3-8a78-4f7f-a1d2-eb1b55d196c5?format=csv HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56097 - "GET /api/exports/scan/aea944c3-8a78-4f7f-a1d2-eb1b55d196c5?format=html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56101 - "GET /api/exports/scan/aea944c3-8a78-4f7f-a1d2-eb1b55d196c5?format=xlsx HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56105 - "GET /api/exports/scan/aea944c3-8a78-4f7f-a1d2-eb1b55d196c5?format=sarif HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56107 - "GET /api/reports/executive/aea944c3-8a78-4f7f-a1d2-eb1b55d196c5/pdf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55879 - "GET /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55879 - "GET /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52109 - "GET /api/projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52109 - "GET /api/projects/92567535-d95a-4a41-90e1-141e79b1668b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56876 - "GET /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59678 - "GET /docs. HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59678 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59678 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62800 - "GET /api/health HTTP/1.1" 200 OK

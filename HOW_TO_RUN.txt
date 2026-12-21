@@ -73,6 +73,8 @@ npm:     11.5.2
     Health Check:  http://localhost:8000/api/health
 
   STOP: press CTRL+C in the terminal.
+  TO STOP THE SERVER : # In any PowerShell window:
+Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -like "*AI-VAPT-MERGED*run.py*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
 
 
 ------------------------------------------------------------------------------
@@ -257,3 +259,10 @@ npm:     11.5.2
     Dev UI:    http://localhost:5173  (dev mode only)
 
 ==============================================================================
+Stop everything in one command : 
+# One-liner: kill backend + frontend dev server together :
+Get-CimInstance Win32_Process |
+    Where-Object { ($_.Name -in @("python.exe","node.exe")) -and ($_.CommandLine -like "*AI-VAPT-MERGED*") } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force; Write-Host "Stopped: $($_.Name) PID $($_.ProcessId)" }
+
+Write-Host "All AI-VAPT PRO processes stopped."
