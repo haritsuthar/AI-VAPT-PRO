@@ -10,3 +10,8 @@ dist/
 build/
 coverage/
 .pytest_cache/
+
+# Test coverage files
+.coverage
+coverage.xml
+htmlcov/
